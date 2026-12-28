@@ -17,8 +17,8 @@ export default async function Page(props: PageProps<"/docs/[[...slug]]">) {
   if (!page) notFound();
 
   const time = await getGithubLastEdit({
-    owner: "kayp514",
-    repo: "ternsecure",
+    owner: "TernSecure",
+    repo: "web",
     path: `content/docs/${page.path}`,
   });
 

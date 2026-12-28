@@ -47,4 +47,4 @@ Open http://localhost:3000. No environment variables are needed.
 
 ## Contribute
 
-Open a pull request against `main`. Vercel builds a preview for each one, and merging deploys the site. The working rules are in [AGENTS.md](AGENTS.md).
+Open a pull request against `main`. Merging to `main` deploys to production. The working rules are in [AGENTS.md](AGENTS.md).

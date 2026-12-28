@@ -1,27 +1,51 @@
 # Agent rules for the TernSecure website
 
-This is ternsecure.com: the home page and the product docs of the TernSecure Auth SDK. It is a Next.js app, and the docs under `/docs` are MDX files rendered with Fumadocs. The SDK itself is in `TernSecure/auth`.
+The public site of TernSecure: the home page and the product documentation. One Next.js app, with docs written in MDX and rendered by Fumadocs. The products themselves live in other repos: `TernSecure/auth`, `TernSecure/realtime-server`, and `kayp514/vogat` under `packages/` (realtime, chat, voice).
+
+## Where the site is going
+
+Decided in the [domain map spike](https://lifesprintcare.atlassian.net/wiki/spaces/ICII/pages/21692488). Not built yet:
+
+- `ternsecure.com` is the overview: what TernSecure offers and links to each product.
+- `docs.ternsecure.com/{auth,realtime,chat,voice}` is the documentation: one Fumadocs site, one section per product, one search.
+- Both hosts are served by this app. Today both show the same pages, with the docs under `/docs`.
+- `docs.ternsecure.com/<product>` paths, not a subdomain per product.
 
 ## Things the code doesn't make obvious
 
-- Merging to `main` deploys to ternsecure.com through Vercel. Every PR gets a preview. Only the maintainer merges.
-- A new docs page needs two changes: the MDX file in `content/docs`, and a link in the `navigation` array in `app/docs/layout.tsx`. The sidebar is not built from the files.
-- `content/docs/_partial` holds text that other pages pull in with `<include>`. Each partial is also a page with its own URL, and is in search and `llms-full.txt`. Before you change one, check which pages include it.
-- Code samples in the docs must work with the published `@tern-secure/nextjs`. Check names and options in `TernSecure/auth`, not from memory.
-- `.source` is generated from `content/docs` and `source.config.ts` by `fumadocs-mdx`. Don't edit it. The build script runs `fumadocs-mdx` first because Next.js can otherwise start before the folder exists: keep that order.
-- Each docs page asks the GitHub API for its "last updated" date (`app/docs/[[...slug]]/page.tsx`). A build makes about 28 calls without a token, and GitHub allows 60 an hour per IP address. If a call is refused, the build fails: wait for the limit to reset.
-- The docs layout is our own copy of the Fumadocs one, adapted: `components/layout`, `components/sidebar.tsx`, `components/ternsecure-sidebar.tsx` and the table of contents in `components/ui/toc*.tsx`. A Fumadocs upgrade does not update it.
-- Git ignores every folder named `examples`.
-- Third-party skills are not committed, because this repo is public. `skills-lock.json` pins them and `pnpm skills:install` installs them. Read a skill's `SKILL.md` before you add or update it.
+- Merging to `main` deploys to production. Only the maintainer merges.
+- `docs.ternsecure.com` and `ternsecure.com` are the same deployment. A change to a layout, route or global style can affect both.
+- Every `.mdx` file under `content/docs` becomes a public page, including those in `_partial`.
+- The docs sidebar does not come from the files. It is the `navigation` list in `app/docs/layout.tsx`: a new page does not appear there until you add it.
+- The build calls the GitHub API once per docs page, without a token, for the "last updated" date (`app/docs/[[...slug]]/page.tsx`). If GitHub limits the requests, the build fails. The owner and repo name are hard-coded there.
+- `components/layout/`, `components/sidebar.tsx`, `components/root-toggle*.tsx` and `components/ui/toc*.tsx` are customized copies of Fumadocs components. Upgrading Fumadocs does not update them, and can break them.
+- `.source/` is generated from `source.config.ts`. Don't edit it. `pnpm build` runs `fumadocs-mdx` first to create it: without that, a clean build with Next.js 16.5 sometimes fails.
+
+## Frontend
+
+- UI is shadcn/ui, Tailwind and Fumadocs UI. Do not add another component library.
+- Use semantic theme tokens (`bg-background`, `text-muted-foreground`, `bg-primary`), not hex colors or palette classes like `bg-blue-500`. The home page adds its own variables in `app/globals.home.css`.
+- Add components with the shadcn CLI: `pnpm dlx shadcn@latest add <component>`.
+- Prefer Server Components. Add `"use client"` only for state, effects or browser APIs.
+- Every page must work in light and dark mode, on a phone, and with the keyboard.
+
+## Documentation
+
+- Check every import, option and component against the product's repo before you publish it. For auth, that is the `main` branch of `TernSecure/auth`.
+- The auth package is `@tern-secure/nextjs`. `@tern-secure-node/nextjs`, still in some pages, is wrong.
+- Do not describe a feature as available before its package is on npm. Mark it as coming soon.
+- Link to pages that exist: the build does not report broken links.
+
+## Agent skills
+
+Custom skills we write go in `.claude/skills/` at the repo root and are committed.
 
 ## Run and check
 
-- Node 22.20 or later, and the pnpm version in `package.json`. Run `pnpm install`, then `pnpm dev` for http://localhost:3000. No environment variables are needed.
-- For UI work, run `pnpm skills:install` once and use the `shadcn` and `web-design-guidelines` skills. Add `vercel-react-best-practices` when the change affects performance.
-- There is no CI and no test suite. Run `pnpm build` and `pnpm lint` once before every PR. The build also type-checks.
-- `pnpm lint` already reports errors. Fix only the ones you introduced.
-- Don't repeat checks that passed or add benchmarks unless asked. For a bug that's hard to reproduce, check as much as you need to.
-- In the PR, say what you couldn't check.
+- Node 22 or later, and the pnpm version in `package.json`. Run `pnpm install`, then `pnpm dev`. No environment variables are needed.
+- Before every PR, run `pnpm build` once. There are no tests.
+- `pnpm lint` fails today with 9 errors. Don't add new ones.
+- In the PR, say what you couldn't check. Add screenshots for a visual change, in light and dark mode.
 
 ## How we work
 
@@ -29,14 +53,13 @@ This is ternsecure.com: the home page and the product docs of the TernSecure Aut
 - Branch from an up-to-date `main`: `feature/TAS-<number>-<short-name>`, `fix/` for a bug, or `chore/` for docs, tooling and cleanup. Never commit to `main`.
 - Commit messages and PR titles: `[TAS-<number>]: what changed`.
 - Use `.github/pull_request_template.md`. List each ticket under Ticket(s) as `[TAS-<number>](https://lifesprintcare.atlassian.net/browse/TAS-<number>)`, and tick every type of change that applies.
-- A Next.js, React or Fumadocs upgrade needs its own ticket. If `next dev` or `next build` recommends one, report it instead of doing it.
 - Keep a PR to its ticket. If you find another problem, note it in the PR for a new ticket instead of fixing it.
 - No Claude or other AI attribution in commits, PRs or comments.
 
 ## Limits
 
-- Don't change Vercel settings, `.env` files or secrets unless the ticket is about them.
-- Never put tokens, keys, `.env` values or user data in code, commits, logs or PR text.
+- The repo and the site are public. Never put tokens, keys, `.env` values, customer names or internal links other than Jira and Confluence in code, content, commits or PR text.
+- Don't change `.github/workflows/`, `.env` files or deployment settings unless the ticket is about them.
 
 <!-- BEGIN:nextjs-agent-rules -->
 

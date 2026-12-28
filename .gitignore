@@ -51,9 +51,3 @@ next-env.d.ts
 .turbo
 
 examples
-
-# third-party agent skills, installed by pnpm skills:install
-/.agents/
-/.claude/skills/shadcn/
-/.claude/skills/vercel-react-best-practices/
-/.claude/skills/web-design-guidelines/

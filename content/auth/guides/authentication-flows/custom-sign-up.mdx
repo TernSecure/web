@@ -1,13 +1,17 @@
 ---
 title: Custom Sign-Up for your Next.js app with TernSecure
 sidebarTitle: Custom Sign-Up
+description: Add a sign-up page with the SignUp component.
 ---
 
 import { Step, Steps } from "fumadocs-ui/components/steps";
 
+`SignUp` is a complete sign-up form. This guide needs the setup from the [installation guide](/auth/getting-started/installation).
+
 <Steps>
 <Step>
-### Wrap your own sign-up component with SignUpProvider
+
+### Add the page
 
 ```tsx title="app/sign-up/[[...sign-up]]/page.tsx"
 import { SignUp } from "@tern-secure/nextjs";
@@ -19,41 +23,20 @@ export default function Page() {
 
 </Step>
 <Step>
-### Make sign-up public route
-<Callout>
-  if you are using Next.js 15 middleware.ts should be renamed to proxy.ts
-</Callout>
 
-```ts title="proxy.ts"
-import {
-  ternSecureProxy,
-  createRouteMatcher,
-} from "@tern-secure/nextjs/server";
+### Make the page public
 
-const publicPaths = createRouteMatcher([
-  "/api/auth/(.*)",
-  "/sign-in(*)",
-  "/sign-up(*)" // [!code highlight]
-]);
+Add it to the public routes in your proxy:
 
-export const config = {
-  matcher: [
-    "/((?!_next|[^?]*\\.(?:html?|css|js(?!on)|jpe?g|webp|png|gif|svg|ttf|woff2?|ico|csv|docx?|xlsx?|zip|webmanifest)).*)",
-    "/(api|trpc)(.*)",
-  ],
-};
-
-export default ternSecureProxy();
-```
+<include>../../../_partial/proxy.mdx</include>
 
 </Step>
 <Step>
-### Update environment variables
 
-Set the following environment variables to tell TernSecure where your sign-up page is located.
+### Tell TernSecure where the page is
 
-```bash title=".env"
-NEXT_PUBLIC_SIGN_UP_URL='/sign-up'
+```bash title=".env.local"
+NEXT_PUBLIC_SIGN_UP_URL=/sign-up
 ```
 
 </Step>

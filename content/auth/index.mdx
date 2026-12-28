@@ -35,7 +35,8 @@ TernSecure provides a robust and easy-to-implement Firebase authentication solut
   <Card
     icon={<Key />}
     title="Sign-in Methods"
-    description="Enable authentication providers for your application"
+    description="Add a sign-in page with email or social providers"
+    href="/auth/guides/authentication-flows/custom-sign-in"
   />
 </Cards>
 
@@ -46,6 +47,7 @@ TernSecure provides a robust and easy-to-implement Firebase authentication solut
     icon={<Code />}
     title="Accessing Auth State"
     description="Learn how to access user authentication state on client and server"
+    href="/auth/guides/auth-state"
   />
   <Card
     icon={<Shield />}
@@ -56,7 +58,7 @@ TernSecure provides a robust and easy-to-implement Firebase authentication solut
   <Card
     icon={<Settings />}
     title="Server Instrumentation"
-    description="Ensure server-side authentication works correctly with Next.js"
+    description="Call Firebase from the server when your API key is restricted to your website"
     href="/auth/reference/instrumentation"
   />
 </Cards>
@@ -67,7 +69,7 @@ TernSecure provides a robust and easy-to-implement Firebase authentication solut
 Get started with TernSecure in seconds:
 
 ```bash
-pnpm add @tern-secure/nextjs firebase firebase-admin
+pnpm add @tern-secure/nextjs@canary firebase firebase-admin@12
 ```
 
 Ready to dive in? Start with the [Next.js Guide](/auth/getting-started/installation) to implement authentication in your application.

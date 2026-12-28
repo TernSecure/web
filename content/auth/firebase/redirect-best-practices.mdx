@@ -47,31 +47,36 @@ const nextConfig: NextConfig = {
     ];
   },
 };
+
+export default nextConfig;
 ```
-Then, make firebase routes public
+Then add the Firebase paths to the public routes in your proxy:
+
 <include>../../_partial/proxy-firebase-routes.mdx</include>
 
 ## 2. Use signInWithPopup() Instead of signInWithRedirect()
 
 if you are not hosting on Firebase hosting, you will still need to config proxy reverse as shown in option 1.
-TernSecure will handle the redirect automatically when choose mode 'popup ' in any signin method.
+Set `mode` to `"popup"` for the provider in the `SignIn` component:
 
-First, create signInWithSocialLogin function and pass the necessary parameters. TernSecure will handle the rest.
+```tsx title="app/sign-in/[[...sign-in]]/page.tsx"
+import { SignIn } from "@tern-secure/nextjs";
 
-<include>../../_partial/signIn-social-login.mdx</include>
-
-Then, create provider function. define provider and mode as 'popup' to use popup mode.
-```ts title="SignInWithGoogle - mode: popup"
-const signInWithGoogle = () => {
-  signInWithSocialLogin("google", {
-    mode: "popup",
-    customParameters: {
-      access_type: "offline",
-      login_hint: "user@example.com",
-      prompt: "select_account",
-    },
-  });
-};
+export default function Page() {
+  return (
+    <SignIn
+      socialProviders={[
+        {
+          name: "google",
+          options: {
+            mode: "popup", // [!code highlight]
+            customParameters: { prompt: "select_account" },
+          },
+        },
+      ]}
+    />
+  );
+}
 ```
 
 ## 3. Use authDomain as Custom domain
@@ -82,6 +87,6 @@ const signInWithGoogle = () => {
 
 Simply add authDomain in the Firebase config object. as we discussed in initialization, add the firebase object in environment variables. make sure to include the authDomain variable. when included TernSecure instance initialize firebase with the env variables. therfore authDomain will be considere as custom domain when using redirect.
 
-```bash title=".env"
+```bash title=".env.local"
 NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN=domain-that-serve-your-app
 ```

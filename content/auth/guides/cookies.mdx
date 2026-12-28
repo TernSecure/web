@@ -1,0 +1,78 @@
+---
+title: Cookies and Subdomains
+description: Change the auth cookies and share one session across subdomains.
+---
+
+TernSecure keeps the session in cookies. By default a cookie belongs to one host, so a user who signs in on `auth.example.com` is not signed in on `app.example.com`. Set `cookies.domain` to share the session.
+
+## Share a session across subdomains
+
+```ts title="lib/auth.ts"
+import type { ApiHandlerOptions } from "@tern-secure/nextjs/admin";
+
+export const authHandlerOptions: ApiHandlerOptions = {
+  cookies: {
+    domain: ".example.com",
+  },
+  revokeRefreshTokensOnSignOut: true,
+};
+```
+
+The API route and the proxy both write these cookies. **Give both the same `cookies`.** Otherwise a refresh writes a second cookie with the same name, and the user can end up signed out.
+
+```ts title="app/api/auth/[[...auth]]/route.ts"
+import { createTernSecureNextJsHandler } from "@tern-secure/nextjs/admin";
+import { authHandlerOptions } from "@/lib/auth";
+
+export const { GET, POST } = createTernSecureNextJsHandler(authHandlerOptions);
+```
+
+```ts title="proxy.ts"
+import { createRouteMatcher, ternSecureProxy } from "@tern-secure/nextjs/server";
+import { authHandlerOptions } from "@/lib/auth"; // [!code highlight]
+
+const isPublicRoute = createRouteMatcher([
+  "/sign-in(.*)",
+  "/sign-up(.*)",
+  "/api/auth/(.*)",
+]);
+
+export default ternSecureProxy(
+  async (auth, request) => {
+    if (!isPublicRoute(request)) {
+      await auth.protect();
+    }
+  },
+  { cookies: authHandlerOptions.cookies }, // [!code highlight]
+);
+
+export const config = {
+  matcher: [
+    "/((?!_next|[^?]*\\.(?:html?|css|js(?!on)|jpe?g|webp|png|gif|svg|ttf|woff2?|ico|csv|docx?|xlsx?|zip|webmanifest)).*)",
+    "/(api|trpc)(.*)",
+  ],
+};
+```
+
+Pass the same `cookies` to `clearNextSessionCookie` when you [sign out](/auth/guides/auth-state#sign-out), so the shared cookies are deleted too.
+
+<Callout type="warn">
+  Every host under the domain receives the session cookies. Share them only when
+  you trust all of your subdomains.
+</Callout>
+
+## Cookie options
+
+Every option is optional.
+
+| Option | Default | Notes |
+| --- | --- | --- |
+| `domain` | Not set | The cookie belongs to one host. Set it to share the session. |
+| `path` | `"/"` | |
+| `httpOnly` | `true` | |
+| `secure` | `true` in production | Do not set it to `false` in production: browsers would refuse the cookies. |
+| `sameSite` | `"strict"` | Also works between subdomains of the same site. |
+| `maxAge` | One year, in seconds | How long the browser keeps the cookie. |
+| `priority` | `"high"` | |
+
+`maxAge` does not decide how long a user stays signed in. The proxy does, with [`session.maxAge`](/auth/reference/proxy#options).

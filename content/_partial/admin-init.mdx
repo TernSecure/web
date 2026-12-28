@@ -1,9 +1,10 @@
 ---
 title: Firebase Admin SDK Configuration
 ---
-```bash title=".env"
-# Firebase Admin SDK Configuration
+
+```bash title=".env.local"
+# Firebase service account. Keep these secret: no NEXT_PUBLIC_ prefix.
 FIREBASE_PROJECT_ID=your-project-id
-FIREBASE_CLIENT_EMAIL=your-firebase-service-account-client-email
-FIREBASE_PRIVATE_KEY=your-firebase-service-account-private-key
+FIREBASE_CLIENT_EMAIL=your-service-account-email
+FIREBASE_PRIVATE_KEY="-----BEGIN PRIVATE KEY-----\n...\n-----END PRIVATE KEY-----\n"
 ```

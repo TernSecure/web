@@ -1,18 +1,22 @@
 ---
 title: ternSecureInstrumentation()
+description: Add a Referer header to the requests your server sends to Firebase Authentication.
 ---
-create instrumentation.ts in your root directory.
 
-<Callout type="info" title="Note">
-  `ternSecureInstrumentation()` intercept firebase requests to add referer in the header. so firebaseServerApp wont throw auth/refer-empty error.
-</Callout>
+If your Firebase API key only accepts requests from your website, Firebase refuses requests from your server with a `requests-from-referer-<empty>-are-blocked` error, because they have no `Referer` header. `ternSecureInstrumentation()` adds the header to every `fetch` from your server to `identitytoolkit.googleapis.com`.
 
-``` ts title="instrumentation.ts"
+You do not need it if your API key has no website restrictions.
+
+Create `instrumentation.ts` in the root of your project:
+
+```ts title="instrumentation.ts"
 import { ternSecureInstrumentation } from "@tern-secure/nextjs/server";
 
 export async function register() {
   if (process.env.NEXT_RUNTIME === "nodejs") {
-    ternSecureInstrumentation();
+    ternSecureInstrumentation("https://app.example.com");
   }
 }
 ```
+
+The address must be one that your API key accepts. Without it, the function uses `NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN`.

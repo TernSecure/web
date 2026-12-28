@@ -1,0 +1,109 @@
+---
+title: Accessing Auth State
+description: Read the signed-in user on the server and in the browser, and sign them out.
+---
+
+Use `auth()` on the server and the `useAuth` hook in Client Components. Both need the setup from the [installation guide](/auth/getting-started/installation).
+
+## On the server
+
+`auth()` works in Server Components, Server Actions and Route Handlers. It reads the session that the proxy checked.
+
+```tsx title="app/account/page.tsx"
+import { auth } from "@tern-secure/nextjs/server";
+
+export default async function AccountPage() {
+  const { userId, sessionClaims, redirectToSignIn } = await auth();
+
+  if (!userId) return redirectToSignIn();
+
+  return <h1>Welcome, {sessionClaims.email}</h1>;
+}
+```
+
+| Value | What it is |
+| --- | --- |
+| `userId` | The Firebase user ID, or `null` when nobody is signed in |
+| `sessionClaims` | The claims in the ID token, such as `email`, `email_verified` and your custom claims, or `null` |
+| `token` | The ID token, or `null` |
+| `require(claims)` | `true` when the user has these custom claims |
+| `redirectToSignIn()` | Sends the visitor to your sign-in page |
+
+### Check a role
+
+Set custom claims with the Firebase Admin SDK, then check them with `require`:
+
+```tsx title="app/admin/page.tsx"
+import { auth } from "@tern-secure/nextjs/server";
+
+export default async function AdminPage() {
+  const { require } = await auth();
+
+  if (!require({ role: "admin" })) return <p>You do not have access.</p>;
+
+  return <h1>Admin</h1>;
+}
+```
+
+## In the browser
+
+```tsx title="components/user-email.tsx"
+"use client";
+
+import { useAuth } from "@tern-secure/nextjs";
+
+export function UserEmail() {
+  const { userId, user, sessionClaims } = useAuth();
+
+  if (!userId) return <a href="/sign-in">Sign in</a>;
+
+  return <p>{user?.email ?? sessionClaims?.email}</p>;
+}
+```
+
+- Check `userId` to know whether someone is signed in. `isLoaded` stays `false` for a visitor who is not signed in, so do not wait for it.
+- `user` is the Firebase user. After a page reload with `browserCookie` persistence it is `null`, and `sessionClaims` has the user's data.
+- `isAuthenticated` is `true` only when the email address is verified.
+
+## Sign out
+
+First delete the session cookies in a Server Action:
+
+```ts title="app/actions.ts"
+"use server";
+
+import { clearNextSessionCookie } from "@tern-secure/nextjs/admin";
+import { authHandlerOptions } from "@/lib/auth";
+
+export async function signOutAction() {
+  await clearNextSessionCookie({
+    cookies: authHandlerOptions.cookies,
+    revokeRefreshTokensOnSignOut:
+      authHandlerOptions.revokeRefreshTokensOnSignOut,
+  });
+}
+```
+
+Then run it before `signOut`:
+
+```tsx title="components/sign-out-button.tsx"
+"use client";
+
+import { useAuth } from "@tern-secure/nextjs";
+import { signOutAction } from "@/app/actions";
+
+export function SignOutButton() {
+  const { signOut } = useAuth();
+
+  return (
+    <button
+      type="button"
+      onClick={() =>
+        signOut({ onBeforeSignOut: signOutAction, redirectUrl: "/sign-in" })
+      }
+    >
+      Sign out
+    </button>
+  );
+}
+```

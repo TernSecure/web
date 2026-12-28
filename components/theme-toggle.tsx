@@ -2,7 +2,7 @@
 import { cva } from 'class-variance-authority';
 import { Moon, Sun, Airplay } from 'lucide-react';
 import { useTheme } from 'next-themes';
-import { type HTMLAttributes, useLayoutEffect, useState } from 'react';
+import { type HTMLAttributes, useSyncExternalStore } from 'react';
 import { cn } from '@/lib/utils';
 
 const itemVariants = cva(
@@ -23,6 +23,8 @@ const full = [
   ['system', Airplay] as const,
 ];
 
+const subscribe = () => () => {};
+
 export function ThemeToggle({
   className,
   mode = 'light-dark',
@@ -31,11 +33,12 @@ export function ThemeToggle({
   mode?: 'light-dark' | 'light-dark-system';
 }) {
   const { setTheme, theme, resolvedTheme } = useTheme();
-  const [mounted, setMounted] = useState(false);
-
-  useLayoutEffect(() => {
-    setMounted(true);
-  }, []);
+  // false on the server and while hydrating, because the theme is not known yet
+  const mounted = useSyncExternalStore(
+    subscribe,
+    () => true,
+    () => false,
+  );
 
   const container = cn(
     'inline-flex items-center rounded-full border p-1',

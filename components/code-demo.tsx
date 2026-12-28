@@ -151,27 +151,25 @@ export default async function ProtectedPage() {
 
 export function CodeDemo() {
   const [activeTab, setActiveTab] = useState("proxy");
-  const [displayedCode, setDisplayedCode] = useState("");
-  const [isTyping, setIsTyping] = useState(false);
+  // Kept with its tab, so the count restarts from zero when the tab changes
+  const [typed, setTyped] = useState({ tab: activeTab, length: 0 });
+
+  const code = codeExamples[activeTab as keyof typeof codeExamples];
+  const typedLength = typed.tab === activeTab ? typed.length : 0;
+  const displayedCode = code.slice(0, typedLength);
+  const isTyping = typedLength < code.length;
 
   useEffect(() => {
-    setIsTyping(true);
-    setDisplayedCode("");
-    const code = codeExamples[activeTab as keyof typeof codeExamples];
-    let currentIndex = 0;
+    let length = 0;
 
     const typingInterval = setInterval(() => {
-      if (currentIndex < code.length) {
-        setDisplayedCode(code.slice(0, currentIndex + 1));
-        currentIndex++;
-      } else {
-        setIsTyping(false);
-        clearInterval(typingInterval);
-      }
+      length++;
+      setTyped({ tab: activeTab, length });
+      if (length >= code.length) clearInterval(typingInterval);
     }, 10); // Faster typing speed for better streaming effect
 
     return () => clearInterval(typingInterval);
-  }, [activeTab]);
+  }, [activeTab, code]);
 
   return (
     <section className="py-16 md:py-20 lg:py-24 relative">

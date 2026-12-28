@@ -3,6 +3,7 @@ import {
   type RefObject,
   useEffect,
   useEffectEvent,
+  useLayoutEffect,
   useRef,
 } from 'react';
 import { useActiveAnchors } from 'fumadocs-core/toc';
@@ -50,9 +51,12 @@ function Updater({
     };
   }, [containerRef]);
 
-  if (containerRef.current && thumbRef.current) {
+  // The items must be in the DOM before they can be measured
+  useLayoutEffect(() => {
+    if (!containerRef.current || !thumbRef.current) return;
+
     update(thumbRef.current, calc(containerRef.current, active));
-  }
+  }, [active, containerRef, thumbRef]);
 
   return null;
 }

@@ -22,7 +22,7 @@ export function RootToggle({
   options: Option[];
 } & ComponentProps<'button'>) {
   const [open, setOpen] = useState(false);
-  const { closeOnRedirect } = useSidebar();
+  const { closeOnRedirect: closeOnRedirectRef } = useSidebar();
   const pathname = usePathname();
 
   const selected = useMemo(() => {
@@ -30,7 +30,7 @@ export function RootToggle({
   }, [options, pathname]);
 
   const onClick = () => {
-    closeOnRedirect.current = false;
+    closeOnRedirectRef.current = false;
     setOpen(false);
   };
 

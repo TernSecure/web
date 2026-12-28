@@ -8,6 +8,7 @@ import {
   useMemo,
   useRef,
   useState,
+  useSyncExternalStore,
 } from 'react';
 import { ChevronDown, ChevronLeft, ChevronRight } from 'lucide-react';
 import Link from 'fumadocs-core/link';
@@ -218,17 +219,19 @@ export function PageTOCPopover(props: ComponentProps<'div'>) {
   );
 }
 
+const subscribe = () => () => {};
+
 export function PageLastUpdate({
   date: value,
   ...props
 }: Omit<ComponentProps<'p'>, 'children'> & { date: Date | string }) {
   const { text } = useI18n();
-  const [date, setDate] = useState('');
-
-  useEffect(() => {
-    // to the timezone of client
-    setDate(new Date(value).toLocaleDateString());
-  }, [value]);
+  // Empty on the server: the date is shown in the timezone of the client
+  const date = useSyncExternalStore(
+    subscribe,
+    () => new Date(value).toLocaleDateString(),
+    () => '',
+  );
 
   return (
     <p

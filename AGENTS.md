@@ -17,7 +17,7 @@ Decided in the [domain map spike](https://lifesprintcare.atlassian.net/wiki/spac
 - `docs.ternsecure.com` and `ternsecure.com` are the same deployment. A change to a layout, route or global style can affect both.
 - Every `.mdx` file under `content/docs` becomes a public page, including those in `_partial`.
 - The docs sidebar does not come from the files. It is the `navigation` list in `app/docs/layout.tsx`: a new page does not appear there until you add it.
-- The build calls the GitHub API once per docs page, without a token, for the "last updated" date (`app/docs/[[...slug]]/page.tsx`). If GitHub limits the requests, the build fails. The owner and repo name are hard-coded there.
+- The build calls the GitHub API once per docs page for the "last updated" date (`lib/last-edit.ts`). If a request fails, the build passes and that page has no date. Set `GITHUB_TOKEN` to avoid GitHub's low limit for requests without a token. The owner and repo name are hard-coded there.
 - `components/layout/`, `components/sidebar.tsx`, `components/root-toggle*.tsx` and `components/ui/toc*.tsx` are customized copies of Fumadocs components. Upgrading Fumadocs does not update them, and can break them.
 - `.source/` is generated from `source.config.ts`. Don't edit it. `pnpm build` runs `fumadocs-mdx` first to create it: without that, a clean build with Next.js 16.5 sometimes fails.
 
@@ -34,7 +34,7 @@ Decided in the [domain map spike](https://lifesprintcare.atlassian.net/wiki/spac
 - Check every import, option and component against the product's repo before you publish it. For auth, that is the `main` branch of `TernSecure/auth`.
 - The auth package is `@tern-secure/nextjs`. `@tern-secure-node/nextjs`, still in some pages, is wrong.
 - Do not describe a feature as available before its package is on npm. Mark it as coming soon.
-- Link to pages that exist: the build does not report broken links.
+- Link to pages that exist: `pnpm check:links` fails on a broken internal link or heading.
 
 ## Agent skills
 
@@ -43,8 +43,8 @@ Custom skills we write go in `.claude/skills/` at the repo root and are committe
 ## Run and check
 
 - Node 24.15 or later, and the pnpm version in `package.json`. Run `pnpm install`, then `pnpm dev`. No environment variables are needed.
-- Before every PR, run `pnpm build` once. There are no tests.
-- `pnpm lint` fails today with 9 errors. Don't add new ones.
+- Before every PR, run `pnpm build`, `pnpm check:links` (it reads the build output) and `pnpm lint`. There are no tests.
+- CI runs the same three on every PR to `main` (`.github/workflows/ci.yml`).
 - In the PR, say what you couldn't check. Add screenshots for a visual change, in light and dark mode.
 
 ## How we work

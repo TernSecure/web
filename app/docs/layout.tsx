@@ -26,10 +26,6 @@ export default function Layout({ children }: { children: React.ReactNode }) {
           title: "Installation",
           url: "/docs/getting-started/installation",
         },
-        {
-          title: "Configuration",
-          url: "/docs/${sdk}/configuration",
-        },
       ],
     },
     {

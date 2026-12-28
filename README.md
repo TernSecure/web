@@ -21,6 +21,7 @@ Open http://localhost:3000. No environment variables are needed.
 | `pnpm build` | Generates the docs source and builds the site |
 | `pnpm start` | Serves the production build |
 | `pnpm lint` | Runs ESLint |
+| `pnpm check:links` | Finds broken internal links in the last build |
 
 ## Where things are
 

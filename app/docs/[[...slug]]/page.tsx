@@ -9,18 +9,14 @@ import { notFound } from "next/navigation";
 import { getMDXComponents } from "@/mdx-components";
 import type { Metadata } from "next";
 import { createRelativeLink } from "fumadocs-ui/mdx";
-import { getGithubLastEdit } from "fumadocs-core/content/github";
+import { getLastEdit } from "@/lib/last-edit";
 
 export default async function Page(props: PageProps<"/docs/[[...slug]]">) {
   const params = await props.params;
   const page = source.getPage(params.slug);
   if (!page) notFound();
 
-  const time = await getGithubLastEdit({
-    owner: "TernSecure",
-    repo: "web",
-    path: `content/docs/${page.path}`,
-  });
+  const lastUpdate = await getLastEdit(page.path);
 
   const MDX = page.data.body;
 
@@ -30,7 +26,7 @@ export default async function Page(props: PageProps<"/docs/[[...slug]]">) {
       toc={page.data.toc}
       full={page.data.full}
       footer={{enabled: false}}
-      lastUpdate={time ? new Date(time) : undefined}
+      lastUpdate={lastUpdate}
     >
       <DocsTitle>{page.data.title}</DocsTitle>
       <DocsDescription>{page.data.description}</DocsDescription>

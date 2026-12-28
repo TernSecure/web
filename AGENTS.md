@@ -2,24 +2,26 @@
 
 The public site of TernSecure: the home page and the product documentation. One Next.js app, with docs written in MDX and rendered by Fumadocs. The products themselves live in other repos: `TernSecure/auth`, `TernSecure/realtime-server`, and `kayp514/vogat` under `packages/` (realtime, chat, voice).
 
-## Where the site is going
+## How the site is laid out
 
-Decided in the [domain map spike](https://lifesprintcare.atlassian.net/wiki/spaces/ICII/pages/21692488). Not built yet:
+Decided in the [domain map spike](https://lifesprintcare.atlassian.net/wiki/spaces/ICII/pages/21692488):
 
 - `ternsecure.com` is the overview: what TernSecure offers and links to each product.
 - `docs.ternsecure.com/{auth,realtime,chat,voice}` is the documentation: one Fumadocs site, one section per product, one search.
-- Both hosts are served by this app. Today both show the same pages, with the docs under `/docs`.
 - `docs.ternsecure.com/<product>` paths, not a subdomain per product.
+- Both hosts are served by this app. `proxy.ts` chooses by host name. A page has the same path on every host, so link to `/auth/...`, without a host.
+- On any other host (localhost, Vercel previews) the site is at `/` and the docs landing page is at `/docs`.
 
 ## Things the code doesn't make obvious
 
 - Merging to `main` deploys to production. Only the maintainer merges.
 - `docs.ternsecure.com` and `ternsecure.com` are the same deployment. A change to a layout, route or global style can affect both.
-- Every `.mdx` file under `content/docs` becomes a public page, including those in `_partial`.
-- The docs sidebar does not come from the files. It is the `navigation` list in `app/docs/layout.tsx`: a new page does not appear there until you add it.
+- Each product is a folder in `content/`. Every `.mdx` file in it becomes a public page and appears in the sidebar by itself. `content/_partial` holds text shared by several pages, and is not published.
+- `meta.json` in a folder sets its title, icon and page order. Keep `"..."` in `pages`: it stands for the pages that are not listed. `sidebarTitle` in a page sets a shorter name for the sidebar.
+- To add a product, add it to `lib/products.ts` and add its folder with a `meta.json` that has `"root": true`.
+- Old `/docs/...` addresses redirect permanently to `/auth/...`. If you move or rename a page, add a redirect.
 - The build calls the GitHub API once per docs page for the "last updated" date (`lib/last-edit.ts`). If a request fails, the build passes and that page has no date. Set `GITHUB_TOKEN` to avoid GitHub's low limit for requests without a token. The owner and repo name are hard-coded there.
-- `components/layout/`, `components/sidebar.tsx`, `components/root-toggle*.tsx` and `components/ui/toc*.tsx` are customized copies of Fumadocs components. Upgrading Fumadocs does not update them, and can break them.
-- `.source/` is generated from `source.config.ts`. Don't edit it. `pnpm build` runs `fumadocs-mdx` first to create it: without that, a clean build with Next.js 16.5 sometimes fails.
+- The docs layout comes from Fumadocs. Don't copy its components into this repo to change them: use its options and slots.
 
 ## Frontend
 

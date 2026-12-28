@@ -1,0 +1,60 @@
+---
+title: Custom Sign-In for your Next.js app with TernSecure
+sidebarTitle: Custom Sign-In
+---
+
+import { Step, Steps } from "fumadocs-ui/components/steps";
+
+<Steps>
+<Step>
+### Wrap your own sign-in component with SignInProvider
+
+```tsx title="app/sign-in/[[...sign-in]]/page.tsx"
+import { SignIn } from "@tern-secure/nextjs";
+
+export default function Page() {
+  return  <SignIn />
+}
+```
+
+</Step>
+<Step>
+### Make sign-in public route
+<Callout>
+  if you are using Next.js 15 middleware.ts should be renamed to proxy.ts
+</Callout>
+
+This is an example of proxy without protecting route.
+
+``` ts title="proxy.ts"
+import {
+  ternSecureProxy,
+  createRouteMatcher,
+} from "@tern-secure/nextjs/server";
+
+const publicPaths = createRouteMatcher([
+  "/api/auth/(.*)",
+  "/sign-in(*)", // [!code highlight]
+]);
+
+export const config = {
+  matcher: [
+    "/((?!_next|[^?]*\\.(?:html?|css|js(?!on)|jpe?g|webp|png|gif|svg|ttf|woff2?|ico|csv|docx?|xlsx?|zip|webmanifest)).*)",
+    "/(api|trpc)(.*)",
+  ],
+};
+
+export default ternSecureProxy();
+```
+</Step>
+<Step>
+### Update environment variables
+
+Set the following environment variables to tell TernSecure where your sign-in page is located.
+
+```bash title=".env"
+NEXT_PUBLIC_SIGN_IN_URL='/sign-in'
+```
+
+</Step>
+</Steps>

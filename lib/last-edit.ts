@@ -11,7 +11,7 @@ export async function getLastEdit(pagePath: string): Promise<Date | undefined> {
     const time = await getGithubLastEdit({
       owner: "TernSecure",
       repo: "web",
-      path: `content/docs/${pagePath}`,
+      path: `content/${pagePath}`,
       // Optional: GitHub allows far more requests with a token
       token: token ? `Bearer ${token}` : undefined,
       options: { signal: AbortSignal.timeout(5000) },

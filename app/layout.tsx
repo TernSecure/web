@@ -3,6 +3,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import { RootProvider } from "fumadocs-ui/provider/next";
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next"
+import { products } from "@/lib/products";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -30,7 +31,19 @@ export default function RootLayout({
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
       >
-        <RootProvider>
+        <RootProvider
+          // Fumadocs would switch the theme when someone presses "d"
+          theme={{ hotKey: false }}
+          search={{
+            options: {
+              tags: products.map(({ slug, name }) => ({
+                name,
+                value: slug,
+              })),
+              allowClear: true,
+            },
+          }}
+        >
           {children}
           <Analytics />
           <SpeedInsights />

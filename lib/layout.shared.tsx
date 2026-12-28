@@ -16,18 +16,21 @@ export const logo = (
   </>
 );
 
-export function baseOptions(): BaseLayoutProps {
+export function baseOptions({
+  title = "TernSecure",
+  url = "/",
+} = {}): BaseLayoutProps {
   return {
     nav: {
       title: (
         <>
           {logo}
           <span className="font-medium [.uwu_&]:hidden [header_&]:text-[15px]">
-            TernSecure
+            {title}
           </span>
         </>
       ),
-      url: "/",
+      url,
     },
   };
 }

@@ -1,0 +1,11 @@
+{
+  "title": "Firebase",
+  "icon": "Settings",
+  "pages": [
+    "overview",
+    "initialize",
+    "authorized-domains",
+    "redirect-best-practices",
+    "..."
+  ]
+}

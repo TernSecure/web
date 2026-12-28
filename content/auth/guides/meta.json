@@ -1,0 +1,11 @@
+{
+  "title": "Guides",
+  "icon": "FileText",
+  "pages": [
+    "overview",
+    "authentication-flows",
+    "authstate-persistence",
+    "app-check",
+    "..."
+  ]
+}

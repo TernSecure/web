@@ -1,0 +1,10 @@
+{
+  "title": "Realtime",
+  "description": "Coming soon",
+  "icon": "Radio",
+  "root": true,
+  "pages": [
+    "index",
+    "..."
+  ]
+}

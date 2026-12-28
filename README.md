@@ -1,36 +1,49 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# TernSecure website
 
-## Getting Started
+The source of [ternsecure.com](https://ternsecure.com): the home page and the documentation for [TernSecure Auth](https://github.com/TernSecure/auth). It is built with [Next.js](https://nextjs.org) and [Fumadocs](https://fumadocs.dev).
 
-First, run the development server:
+## Run it locally
+
+You need Node 24.15 or later and [pnpm](https://pnpm.io).
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
+pnpm install
 pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open http://localhost:3000. No environment variables are needed.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Commands
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Command | What it does |
+|---|---|
+| `pnpm dev` | Starts the development server |
+| `pnpm build` | Generates the docs source and builds the site |
+| `pnpm start` | Serves the production build |
+| `pnpm lint` | Runs ESLint |
 
-## Learn More
+## Where things are
 
-To learn more about Next.js, take a look at the following resources:
+| Path | Contents |
+|---|---|
+| `content/docs` | The docs pages, in MDX |
+| `content/docs/_partial` | Text shared by several docs pages |
+| `app/docs/layout.tsx` | The docs sidebar links |
+| `app/(home)` | The home page |
+| `components` | The home page sections, the docs layout and the UI components |
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Add a docs page
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+1. Create an `.mdx` file in `content/docs`, with a `title` at the top:
 
-## Deploy on Vercel
+   ```mdx
+   ---
+   title: My page
+   ---
+   ```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+2. Add a link to it in the `navigation` array in `app/docs/layout.tsx`. The sidebar does not pick up new files by itself.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Contribute
+
+Open a pull request against `main`. Merging to `main` deploys to production. The working rules are in [AGENTS.md](AGENTS.md).

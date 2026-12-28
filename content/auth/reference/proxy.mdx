@@ -1,6 +1,53 @@
 ---
 title: ternSecureProxy()
+description: Check the session on every request and protect your routes.
 ---
-create proxy.ts in your root directory.
+
+Create `proxy.ts` in the root of your project. On Next.js 15, name it `middleware.ts`.
 
 <include>../../_partial/proxy.mdx</include>
+
+`ternSecureProxy()` checks the session and refreshes an expired ID token. It protects a route only when your function calls `auth.protect()`.
+
+## `auth.protect()`
+
+| Call | Visitor who is not signed in | Signed-in user without access |
+| --- | --- | --- |
+| `auth.protect()` | Goes to your sign-in page | |
+| `auth.protect((require) => require({ role: "admin" }))` | Goes to your sign-in page | Gets a 404 page |
+
+A request that is not for a page, such as `fetch` to an API route, gets a 404 instead of the sign-in page.
+
+To send them somewhere else, pass `unauthenticatedUrl` or `unauthorizedUrl`:
+
+```ts
+await auth.protect((require) => require({ role: "admin" }), {
+  unauthorizedUrl: new URL("/no-access", request.url).toString(),
+});
+```
+
+## `createRouteMatcher()`
+
+Takes a list of paths and returns a function that tells whether a request matches. `(.*)` matches the rest of the path: `/sign-in(.*)` matches `/sign-in` and every path under it.
+
+## Options
+
+Pass options as the second argument:
+
+```ts
+export default ternSecureProxy(
+  async (auth, request) => {
+    if (!isPublicRoute(request)) {
+      await auth.protect();
+    }
+  },
+  { session: { maxAge: "12 hours" } },
+);
+```
+
+| Option | Default | What it does |
+| --- | --- | --- |
+| `signInUrl` | `NEXT_PUBLIC_SIGN_IN_URL` | Your sign-in page |
+| `signUpUrl` | `NEXT_PUBLIC_SIGN_UP_URL` | Your sign-up page |
+| `session.maxAge` | `"5 days"` | How long after sign-in the user must sign in again |
+| `cookies` | See [Cookies and Subdomains](/auth/guides/cookies#cookie-options) | The auth cookies. Give the auth API route the same value. |

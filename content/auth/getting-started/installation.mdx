@@ -1,142 +1,187 @@
 ---
 title: Getting Started Next.js (App Router)
 sidebarTitle: Installation
+description: Add sign-in to a Next.js app with TernSecure and Firebase Authentication.
 ---
 
-import Link from "fumadocs-core/link";
 import { Step, Steps } from "fumadocs-ui/components/steps";
 import { Card, Cards } from "fumadocs-ui/components/card";
 
-### Install `@tern-secure/nextjs` and Firebase
+## Before you start
 
-First, you need to add the TernSecure Next.js package along with its peer dependencies, `firebase` and `firebase-admin`.
+You need:
 
-```npm
-npm i @tern-secure/nextjs firebase firebase-admin
-```
+- Next.js 16 with the App Router. On Next.js 15, name the file `middleware.ts` instead of `proxy.ts`.
+- A Firebase project with a web app, a service account, and the Email/Password provider turned on. See [Firebase Config and Initialization](/auth/firebase/initialize).
 
-### Core Setup
+<Callout type="warn" title="Use the canary version">
+  These docs describe the `canary` version. The `latest` version on npm (5.1.9)
+  is older: it has no `ternSecureProxy`, `SignIn` or `SignUp`, and does not
+  support Next.js 16.
+</Callout>
+
+## Set up your app
 
 <Steps>
 <Step>
-### Protecting Routes with a Proxy
 
-```ts title="proxy.ts"
-import {
-  ternSecureProxy,
-  createRouteMatcher,
-} from "@tern-secure/nextjs/server";
+### Install the packages
 
-// Define public paths that do not require authentication.
-const publicPaths = createRouteMatcher([
-  "/api/auth/(.*)", // [!code highlight]
-  "/sign-in(.*)",
-  "/sign-up(.*)",
-]);
-
-export const config = {
-  matcher: [
-    "/((?!_next|[^?]*.(?:html?|css|js(?!on)|jpe?g|webp|png|gif|svg|ttf|woff2?|ico)).*)",
-    "/(api|trpc)(.*)",
-  ],
-};
-
-export default ternSecureProxy();
+```npm
+npm i @tern-secure/nextjs@canary firebase firebase-admin@12
 ```
 
 </Step>
 <Step>
-### Creating the Auth API Handler
 
-TernSecure needs a dedicated API route to handle authentication processes like creating, verifying, and refreshing sessions. Create the following file:
+### Add the environment variables
+
+Add the values from your Firebase project:
+
+<include>../../_partial/client-init.mdx</include>
+<include>../../_partial/admin-init.mdx</include>
+
+Then tell TernSecure where your app and its sign-in pages are:
+
+```bash title=".env.local"
+# Host of your app, without https://. In production, for example app.example.com
+TERNSECURE_API_URL=localhost:3000
+NEXT_PUBLIC_SIGN_IN_URL=/sign-in
+NEXT_PUBLIC_SIGN_UP_URL=/sign-up
+```
+
+`TERNSECURE_API_URL` is required. Without it the sign-in form never appears.
+
+</Step>
+<Step>
+
+### Protect your routes
+
+Create `proxy.ts` in the root of your project. It sends visitors who are not signed in to your sign-in page.
+
+<include>../../_partial/proxy.mdx</include>
+
+`ternSecureProxy()` without a function reads the session but does not protect any route.
+
+</Step>
+<Step>
+
+### Add the auth API route
+
+This route creates, refreshes and ends sessions.
 
 ```ts title="app/api/auth/[[...auth]]/route.ts"
 import { createTernSecureNextJsHandler } from "@tern-secure/nextjs/admin";
 import { authHandlerOptions } from "@/lib/auth";
 
-export const runtime = "nodejs";
-
-const { GET, POST } = createTernSecureNextJsHandler(authHandlerOptions);
-
-export { GET, POST };
+export const { GET, POST } = createTernSecureNextJsHandler(authHandlerOptions);
 ```
 
-</Step>
-<Step>
-
-### Configuring the Auth Handler
-
-The `authHandlerOptions` provide fine-grained control over cookies, security, and CORS settings. Create a new file to define these options.
+Keep the options in their own file, because sign-out uses them too:
 
 ```ts title="lib/auth.ts"
-import { type TernSecureHandlerOptions } from "@tern-secure/nextjs/admin";
+import type { ApiHandlerOptions } from "@tern-secure/nextjs/admin";
 
-export const authHandlerOptions: TernSecureHandlerOptions = {
-  cors: {
-    allowedOrigins: [
-      "http://localhost:3000",
-      "https://your-production-domain.com",
-    ],
-    allowedMethods: ["GET", "POST"],
-  },
-  cookies: {
-    httpOnly: true,
-    sameSite: "strict",
-    secure: process.env.NODE_ENV === "production",
-    maxAge: 12 * 60 * 60 * 24, // 12 days
-  },
-  security: {
-    allowedReferers: ["https://your-production-domain.com"],
-  },
+export const authHandlerOptions: ApiHandlerOptions = {
   revokeRefreshTokensOnSignOut: true,
-  debug: process.env.NODE_ENV === "development",
 };
 ```
 
+The defaults are safe for one domain. To share a session across subdomains, see [Cookies and Subdomains](/auth/guides/cookies).
+
 </Step>
 <Step>
 
-### Add `TernSecureProvider` to your app
+### Add `TernSecureProvider`
 
 ```tsx title="app/layout.tsx"
+import { Suspense } from "react";
 import { TernSecureProvider } from "@tern-secure/nextjs";
 
-export default async function RootLayout({
+export default function RootLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
-  return( 
-    <TernSecureProvider>
-      {children}
-    </TernSecureProvider>
+  return (
+    <html lang="en">
+      <body>
+        <Suspense>
+          <TernSecureProvider
+            persistence="browserCookie"
+            ternUIUrl="https://cdn.jsdelivr.net/npm/@tern-secure/auth@canary/dist/ternsecure.browser.js"
+          >
+            {children}
+          </TernSecureProvider>
+        </Suspense>
+      </body>
+    </html>
   );
+}
+```
+
+- `persistence="browserCookie"` keeps the session in cookies, so the server can read it. See [Auth State Persistence](/auth/guides/authstate-persistence).
+- `ternUIUrl` is the address of the script that draws the sign-in form. If your app has a Content Security Policy, allow this host.
+- `Suspense` is needed when `cacheComponents` is on in `next.config.ts`, which is the default in new Next.js apps. The provider reads the request headers.
+
+</Step>
+<Step>
+
+### Add a sign-in page
+
+```tsx title="app/sign-in/[[...sign-in]]/page.tsx"
+import { SignIn } from "@tern-secure/nextjs";
+
+export default function Page() {
+  return <SignIn />;
+}
+```
+
+</Step>
+<Step>
+
+### Show the signed-in user
+
+```tsx title="app/page.tsx"
+import { auth } from "@tern-secure/nextjs/server";
+
+export default async function Page() {
+  const { sessionClaims } = await auth();
+
+  return <h1>Welcome, {sessionClaims?.email}</h1>;
 }
 ```
 
 </Step>
 </Steps>
 
-## Next Steps
+## Try it
+
+1. In the Firebase console, open **Authentication** > **Users** and add a user with an email address and a password.
+2. Run `npm run dev` and open `http://localhost:3000`. You are sent to `/sign-in`.
+3. Sign in. A user made in the console has an unverified email address, so TernSecure asks them to verify it first. To skip this while you develop, add `requiresVerification={false}` to `TernSecureProvider`.
+
+## Next steps
 
 <Cards>
   <Card
-    title="Create a sign-in page"
-    description="Add a custom sign-in component to your application"
-    href="/auth/guides/authentication-flows/custom-sign-in"
-  />
-  <Card
     title="Create a sign-up page"
-    description="Add a custom sign-up component to your application"
+    description="Let new users create an account"
     href="/auth/guides/authentication-flows/custom-sign-up"
   />
   <Card
-    title="Access User Data (Server)"
-    description="Learn how to access authenticated user data in Server Components"
+    title="Access user data on the server"
+    description="Use auth() in Server Components, Server Actions and Route Handlers"
+    href="/auth/guides/auth-state#on-the-server"
   />
   <Card
-    title="Access User Data (Client)"
-    description="Learn how to access authenticated user data in Client Components"
+    title="Access user data in the browser"
+    description="Use the useAuth hook in Client Components"
+    href="/auth/guides/auth-state#in-the-browser"
+  />
+  <Card
+    title="Change the look"
+    description="Choose a light or dark theme and add your logo"
+    href="/auth/guides/theme"
   />
 </Cards>
-

@@ -1,60 +1,80 @@
 ---
 title: Custom Sign-In for your Next.js app with TernSecure
 sidebarTitle: Custom Sign-In
+description: Add a sign-in page with the SignIn component.
 ---
 
 import { Step, Steps } from "fumadocs-ui/components/steps";
 
+`SignIn` is a complete sign-in form: email and password, social providers and password reset. This guide needs the setup from the [installation guide](/auth/getting-started/installation).
+
 <Steps>
 <Step>
-### Wrap your own sign-in component with SignInProvider
+
+### Add the page
+
+The folder name `[[...sign-in]]` matters: the form uses the paths under `/sign-in` for its steps.
 
 ```tsx title="app/sign-in/[[...sign-in]]/page.tsx"
 import { SignIn } from "@tern-secure/nextjs";
 
 export default function Page() {
-  return  <SignIn />
+  return <SignIn />;
 }
 ```
 
 </Step>
 <Step>
-### Make sign-in public route
-<Callout>
-  if you are using Next.js 15 middleware.ts should be renamed to proxy.ts
-</Callout>
 
-This is an example of proxy without protecting route.
+### Make the page public
 
-``` ts title="proxy.ts"
-import {
-  ternSecureProxy,
-  createRouteMatcher,
-} from "@tern-secure/nextjs/server";
+Visitors must be able to open the page before they sign in. Add it to the public routes in your proxy:
 
-const publicPaths = createRouteMatcher([
-  "/api/auth/(.*)",
-  "/sign-in(*)", // [!code highlight]
-]);
+<include>../../../_partial/proxy.mdx</include>
 
-export const config = {
-  matcher: [
-    "/((?!_next|[^?]*\\.(?:html?|css|js(?!on)|jpe?g|webp|png|gif|svg|ttf|woff2?|ico|csv|docx?|xlsx?|zip|webmanifest)).*)",
-    "/(api|trpc)(.*)",
-  ],
-};
-
-export default ternSecureProxy();
-```
 </Step>
 <Step>
-### Update environment variables
 
-Set the following environment variables to tell TernSecure where your sign-in page is located.
+### Tell TernSecure where the page is
 
-```bash title=".env"
-NEXT_PUBLIC_SIGN_IN_URL='/sign-in'
+```bash title=".env.local"
+NEXT_PUBLIC_SIGN_IN_URL=/sign-in
 ```
 
 </Step>
 </Steps>
+
+## Add social providers
+
+Turn on the provider in the Firebase console first, and [add the redirect URI](/auth/firebase/authorized-domains#authorized-redirect-uris).
+
+```tsx title="app/sign-in/[[...sign-in]]/page.tsx"
+import { SignIn } from "@tern-secure/nextjs";
+
+export default function Page() {
+  return (
+    <SignIn
+      socialProviders={[
+        { name: "google", options: { mode: "popup" } },
+        { name: "github" },
+      ]}
+    />
+  );
+}
+```
+
+The names are `google`, `apple`, `microsoft`, `github`, `twitter` and `facebook`. `mode` is `"popup"` or `"redirect"`. Before you use `"redirect"`, read [the best practices](/auth/firebase/redirect-best-practices).
+
+## Choose where users go after sign-in
+
+Users go to `/` after they sign in. Set `fallbackRedirectUrl` to change this:
+
+```tsx title="app/sign-in/[[...sign-in]]/page.tsx"
+import { SignIn } from "@tern-secure/nextjs";
+
+export default function Page() {
+  return <SignIn fallbackRedirectUrl="/dashboard" />;
+}
+```
+
+To change the colors or add a logo, see [Theme and Appearance](/auth/guides/theme).

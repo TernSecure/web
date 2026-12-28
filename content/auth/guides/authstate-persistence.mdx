@@ -1,44 +1,32 @@
 ---
 title: Auth State Persistence
+description: Choose where the signed-in user is kept, and for how long.
 ---
 
-import Link from 'fumadocs-core/link';
+Set the `persistence` prop of `TernSecureProvider`:
 
-To specify how authenticaton state persists, you can simply set the persistence in the TernSecureProvider. TernSecure will tell firebase how to persist.
+| Value | The user stays signed in | Works with `auth()` and the proxy |
+| --- | --- | --- |
+| `"browserCookie"` | Until the session ends or they sign out | Yes, recommended for Next.js |
+| `"local"` | After the browser is closed | |
+| `"session"` | Until the tab is closed | |
+| `"none"` (default) | Until the page is reloaded | |
 
-let's look the persistence options firebase provides.
-
-- `localbrowser`: Indicates that the state will persist even when the browser window is closed or the activity is destroyed in React Native. This is the default behavior.
-- `sessionBrowser`: Indicates that the state will only persist within the current session or tab, and will be cleared when the tab or window is closed.
-- `none`: Indicates that the state will only be stored in memory and will be cleared when the window or activity is refreshed or closed.
-
-pass any of the above options to the `persistence` prop in the TernSecureProvider.
-
-```tsx title="app/layout.tsx"
-import { TernSecureProvider } from "@tern-secure/nextjs";
-
-export default function RootLayout({ children }) {
-  return (
-    <TernSecureProvider persistence="local">{children}</TernSecureProvider>
-  );
-}
-```
-
-### sessionCookie Persistence
-
-TernSecure provides an additional option called `browserCookie` which uses cookies to persist the authentication state. This is particularly useful for server-side rendering (SSR) scenarios in Next.js
-
-browserCookie persistence uses firebaseServerApp to render SSR. make sure to create
-`instrumentation.ts` in your root directory. <Link href="/auth/reference/instrumentation">ternSecureInstrumentation()</Link>
+`"local"`, `"session"` and `"none"` are the options of Firebase itself: they decide what the browser remembers. `"browserCookie"` is added by TernSecure. It keeps the session in cookies, so your server knows the user on the first request.
 
 ```tsx title="app/layout.tsx"
-import { TernSecureProvider } from "@tern-secure/nextjs";
-
-export default function RootLayout({ children }) {
-  return (
-    <TernSecureProvider persistence="browserCookie">
-      {children}
-    </TernSecureProvider>
-  );
-}
+<TernSecureProvider
+  persistence="browserCookie" // [!code highlight]
+  ternUIUrl="https://cdn.jsdelivr.net/npm/@tern-secure/auth@canary/dist/ternsecure.browser.js"
+>
+  {children}
+</TernSecureProvider>
 ```
+
+You can also set it with an environment variable. The prop wins if you set both.
+
+```bash title=".env.local"
+NEXT_PUBLIC_TERN_PERSISTENCE=browserCookie
+```
+
+To change how long the session lasts, see [`session.maxAge`](/auth/reference/proxy#options). To share it across subdomains, see [Cookies and Subdomains](/auth/guides/cookies).

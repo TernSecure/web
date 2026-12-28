@@ -1,0 +1,54 @@
+---
+title: Theme and Appearance
+description: Choose a light or dark theme for the sign-in and sign-up forms, and add your logo.
+---
+
+## Choose a theme
+
+Set `theme` on `SignIn` and on `SignUp`:
+
+```tsx title="app/sign-in/[[...sign-in]]/page.tsx"
+import { SignIn } from "@tern-secure/nextjs";
+
+export default function Page() {
+  return <SignIn appearance={{ theme: "auto" }} />;
+}
+```
+
+| `theme` | Result |
+| --- | --- |
+| Not set | Dark inside an element with the `dark` class, light everywhere else |
+| `"light"` | Always light |
+| `"dark"` | Always dark |
+| `"auto"` | Follows the user's system setting |
+
+If your app has a theme switch that adds a `dark` class, as `next-themes` can, leave `theme` out.
+
+## Change the layout
+
+These options work on `SignIn` only.
+
+```tsx title="app/sign-in/[[...sign-in]]/page.tsx"
+import { SignIn } from "@tern-secure/nextjs";
+
+export default function Page() {
+  return (
+    <SignIn
+      appearance={{
+        layout: {
+          logoImageUrl: "/logo.png",
+          logoPlacement: "outside",
+          socialButtonsPlacement: "top",
+        },
+      }}
+      socialProviders={[{ name: "google" }]}
+    />
+  );
+}
+```
+
+| Option | Default | Values |
+| --- | --- | --- |
+| `logoImageUrl` | Not set | Address of your logo |
+| `logoPlacement` | `"inside"` | `"inside"`, `"outside"` or `"none"` |
+| `socialButtonsPlacement` | `"bottom"` | `"top"` or `"bottom"` |

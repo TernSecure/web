@@ -4,7 +4,10 @@
   "pages": [
     "overview",
     "authentication-flows",
+    "auth-state",
     "authstate-persistence",
+    "cookies",
+    "theme",
     "app-check",
     "..."
   ]

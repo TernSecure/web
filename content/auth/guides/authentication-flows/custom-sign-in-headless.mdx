@@ -1,111 +1,100 @@
 ---
-title: Custom Sign-In for your Next.js app with TernSecure
+title: Custom Sign-In with your own form
 sidebarTitle: Custom Sign-In (your own form)
+description: Build the sign-in form yourself with the useSignIn hook.
 ---
 
 import { Step, Steps } from "fumadocs-ui/components/steps";
 
+<Callout type="warn" title="Signs in the browser only">
+  The `useSignIn` hook does not create the session cookies, and the SDK has no
+  function for it yet. The user is signed in for `useAuth`, but not for
+  `ternSecureProxy()` and `auth()`. If you protect pages on the server, use the
+  [`SignIn` component](/auth/guides/authentication-flows/custom-sign-in).
+</Callout>
+
 <Steps>
 <Step>
-### Wrap your own sign-in component with SignInProvider
 
-```tsx title="app/sign-in/[[...sign-in]]/page.tsx"
-import { SignInFormField } from "@/components/signin-form-field";
-import { SignInProvider } from "@tern-secure/nextjs";
+### Keep the user signed in
 
-export default function Page() {
+Without cookies, Firebase must keep the user in the browser. Set `persistence` to `"local"` in the provider from the [installation guide](/auth/getting-started/installation):
+
+```tsx title="app/layout.tsx"
+<TernSecureProvider
+  persistence="local" // [!code highlight]
+  ternUIUrl="https://cdn.jsdelivr.net/npm/@tern-secure/auth@canary/dist/ternsecure.browser.js"
+>
+  {children}
+</TernSecureProvider>
+```
+
+</Step>
+<Step>
+
+### Build the form
+
+Turn on the Email/Password provider in the Firebase console first.
+
+```tsx title="components/sign-in-form.tsx"
+"use client";
+
+import { useSignIn } from "@tern-secure/nextjs";
+import { useState } from "react";
+
+export function SignInForm() {
+  const { signIn } = useSignIn();
+  const [error, setError] = useState("");
+
+  async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!signIn) return;
+
+    const form = new FormData(event.currentTarget);
+    const result = await signIn.authenticateWithPassword({
+      email: String(form.get("email")),
+      password: String(form.get("password")),
+    });
+
+    setError(result.status === "error" ? (result.message ?? "Try again") : "");
+  }
+
   return (
-    <SignInProvider>
-      <SignInFormField />
-    </SignInProvider>
+    <form onSubmit={handleSubmit}>
+      <label htmlFor="email">Email</label>
+      <input id="email" name="email" type="email" required />
+
+      <label htmlFor="password">Password</label>
+      <input id="password" name="password" type="password" required />
+
+      {error && <p role="alert">{error}</p>}
+      <button type="submit">Sign in</button>
+    </form>
   );
 }
 ```
 
-</Step>
-<Step>
-### Add Sign-In methods in your component
-
-<Callout>
-  make sure you have enabled the sign-in method in Firebase console or identity
-  platform.
-</Callout>
-
-we will use `useSignIn` hook from TernSecure to handle sign-in methods.
-
-```tsx title="components/signin-form-field.tsx"
-import { useSignIn } from "@tern-secure/nextjs";
-
-const { signIn } = useSignIn();
-
-const signInPasswordField = async () => {
-  const res = await signIn?.withEmailAndPassword({ email, password });
-  if (res?.status === "error") {
-    setFormError({
-      status: "error",
-      message: res.message,
-      error: res.error,
-    });
-  }
-  if (res?.status === "success") {
-    // do something after successful sign-in
-  }
-};
-```
-
-continue, in your form component
-
-```tsx title="components/signin-form-field.tsx"
-const handleEmailSignIn = async (e: React.FormEvent) => {
-  e.preventDefault();
-  return signInPasswordField();
-};
-
-return (
-  <div>
-    <form onSubmit={handleEmailSignIn}>{/* your form fields */}</form>
-  </div>
-);
-```
+For a social provider, call `signIn.authenticateWithSocialProvider("google", { mode: "popup" })`.
 
 </Step>
 <Step>
-### Make sign-in public route
-<Callout>
-  if you are using Next.js 15 middleware.ts should be renamed to proxy.ts
-</Callout>
 
-This is an example of proxy without protecting route.
+### Show the form or the user
 
-``` ts title="proxy.ts"
-import {
-  ternSecureProxy,
-  createRouteMatcher,
-} from "@tern-secure/nextjs/server";
+```tsx title="app/page.tsx"
+"use client";
 
-const publicPaths = createRouteMatcher([
-  "/api/auth/(.*)",
-  "/sign-in(*)", // [!code highlight]
-]);
+import { useAuth } from "@tern-secure/nextjs";
+import { SignInForm } from "@/components/sign-in-form";
 
-export const config = {
-  matcher: [
-    "/((?!_next|[^?]*\\.(?:html?|css|js(?!on)|jpe?g|webp|png|gif|svg|ttf|woff2?|ico|csv|docx?|xlsx?|zip|webmanifest)).*)",
-    "/(api|trpc)(.*)",
-  ],
-};
+export default function Page() {
+  const { user } = useAuth();
 
-export default ternSecureProxy();
+  return user ? <p>Welcome, {user.email}</p> : <SignInForm />;
+}
 ```
-</Step>
-<Step>
-### Update environment variables
 
-Set the following environment variables to tell TernSecure where your sign-in page is located.
-
-```bash title=".env"
-NEXT_PUBLIC_SIGN_IN_URL='/sign-in'
-```
+If you have a `proxy.ts`, this page must be one of its public routes.
 
 </Step>
 </Steps>

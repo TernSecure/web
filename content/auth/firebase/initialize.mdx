@@ -12,6 +12,17 @@ Follow this [link](https://firebase.google.com/docs/web/learn-more?_gl=1*13ueiyd
 </Callout>
 
 <include>../../_partial/client-init.mdx</include>
+
+## Create a service account key
+
+Your server needs a service account to create sessions. In the Firebase console, open **Project settings** > **Service accounts** and click **Generate new private key**. Copy the values from the JSON file:
+
 <include>../../_partial/admin-init.mdx</include>
+
+Never commit this file or these values.
+
+## Turn on sign-in providers
+
+In the Firebase console, open **Authentication** > **Sign-in method** and turn on the providers that you need. The [installation guide](/auth/getting-started/installation) uses **Email/Password**.
 
 After setting up your credentials, it is critical to [configure your authorized domains](./authorized-domains).

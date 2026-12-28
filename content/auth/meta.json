@@ -1,0 +1,14 @@
+{
+  "title": "Auth",
+  "description": "Firebase authentication for Next.js",
+  "icon": "Shield",
+  "root": true,
+  "pages": [
+    "index",
+    "getting-started",
+    "guides",
+    "firebase",
+    "reference",
+    "..."
+  ]
+}

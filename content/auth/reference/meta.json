@@ -1,0 +1,9 @@
+{
+  "title": "API Reference",
+  "icon": "Code",
+  "pages": [
+    "proxy",
+    "instrumentation",
+    "..."
+  ]
+}

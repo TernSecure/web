@@ -1,6 +1,6 @@
 # TernSecure website
 
-The source of [ternsecure.com](https://ternsecure.com): the home page and the documentation for [TernSecure Auth](https://github.com/TernSecure/auth). It is built with [Next.js](https://nextjs.org) and [Fumadocs](https://fumadocs.dev).
+The source of [ternsecure.com](https://ternsecure.com): the home page and the product documentation, at [docs.ternsecure.com](https://docs.ternsecure.com). It is built with [Next.js](https://nextjs.org) and [Fumadocs](https://fumadocs.dev).
 
 ## Run it locally
 
@@ -18,7 +18,7 @@ Open http://localhost:3000. No environment variables are needed.
 | Command | What it does |
 |---|---|
 | `pnpm dev` | Starts the development server |
-| `pnpm build` | Generates the docs source and builds the site |
+| `pnpm build` | Builds the site |
 | `pnpm start` | Serves the production build |
 | `pnpm lint` | Runs ESLint |
 | `pnpm check:links` | Finds broken internal links in the last build |
@@ -27,23 +27,30 @@ Open http://localhost:3000. No environment variables are needed.
 
 | Path | Contents |
 |---|---|
-| `content/docs` | The docs pages, in MDX |
-| `content/docs/_partial` | Text shared by several docs pages |
-| `app/docs/layout.tsx` | The docs sidebar links |
+| `content/<product>` | The docs pages of each product, in MDX |
+| `content/_partial` | Text shared by several docs pages. Not published |
+| `lib/products.ts` | The list of products |
+| `proxy.ts` | Which host shows what, and the redirects |
+| `app/(docs)` | The docs pages |
+| `app/docs` | The docs landing page |
 | `app/(home)` | The home page |
-| `components` | The home page sections, the docs layout and the UI components |
+| `components` | The home page sections and the UI components |
+
+## Hosts
+
+`docs.ternsecure.com` shows the docs and `ternsecure.com` shows the home page. On localhost, the home page is at `/`, the docs landing page is at `/docs` and each product is at `/auth`, `/realtime`, `/chat` and `/voice`.
 
 ## Add a docs page
 
-1. Create an `.mdx` file in `content/docs`, with a `title` at the top:
+Create an `.mdx` file in the folder of the product, such as `content/auth/guides`, with a `title` at the top:
 
-   ```mdx
-   ---
-   title: My page
-   ---
-   ```
+```mdx
+---
+title: My page
+---
+```
 
-2. Add a link to it in the `navigation` array in `app/docs/layout.tsx`. The sidebar does not pick up new files by itself.
+The sidebar picks it up by itself. To choose its position, add it to `pages` in the `meta.json` of that folder.
 
 ## Contribute
 

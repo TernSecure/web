@@ -1,0 +1,10 @@
+{
+  "title": "Chat",
+  "description": "Coming soon",
+  "icon": "MessageSquare",
+  "root": true,
+  "pages": [
+    "index",
+    "..."
+  ]
+}

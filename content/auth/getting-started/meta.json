@@ -1,0 +1,9 @@
+{
+  "title": "Getting Started",
+  "icon": "BookOpen",
+  "defaultOpen": true,
+  "pages": [
+    "installation",
+    "..."
+  ]
+}

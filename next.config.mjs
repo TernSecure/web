@@ -1,6 +1,8 @@
 import { createMDX } from "fumadocs-mdx/next";
 
-const withMDX = createMDX();
+const withMDX = createMDX({
+  macro: { include: ["lib/source.ts"] },
+});
 
 /**
  * @type {import('next').NextConfig}

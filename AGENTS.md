@@ -42,7 +42,7 @@ Custom skills we write go in `.claude/skills/` at the repo root and are committe
 
 ## Run and check
 
-- Node 22 or later, and the pnpm version in `package.json`. Run `pnpm install`, then `pnpm dev`. No environment variables are needed.
+- Node 24.15 or later, and the pnpm version in `package.json`. Run `pnpm install`, then `pnpm dev`. No environment variables are needed.
 - Before every PR, run `pnpm build` once. There are no tests.
 - `pnpm lint` fails today with 9 errors. Don't add new ones.
 - In the PR, say what you couldn't check. Add screenshots for a visual change, in light and dark mode.

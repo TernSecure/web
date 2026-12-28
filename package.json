@@ -6,8 +6,7 @@
     "dev": "next dev",
     "build": "fumadocs-mdx && next build",
     "start": "next start",
-    "lint": "eslint",
-    "skills:install": "pnpm dlx skills@1.12.2 install --frozen-lockfile --copy --agent claude-code"
+    "lint": "eslint"
   },
   "dependencies": {
     "@radix-ui/react-collapsible": "^1.1.12",

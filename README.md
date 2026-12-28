@@ -4,7 +4,7 @@ The source of [ternsecure.com](https://ternsecure.com): the home page and the do
 
 ## Run it locally
 
-You need Node 22.20 or later and [pnpm](https://pnpm.io).
+You need Node 24.15 or later and [pnpm](https://pnpm.io).
 
 ```bash
 pnpm install
@@ -21,7 +21,6 @@ Open http://localhost:3000. No environment variables are needed.
 | `pnpm build` | Generates the docs source and builds the site |
 | `pnpm start` | Serves the production build |
 | `pnpm lint` | Runs ESLint |
-| `pnpm skills:install` | Installs the coding agent skills pinned in `skills-lock.json` |
 
 ## Where things are
 

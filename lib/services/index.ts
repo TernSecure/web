@@ -1,5 +1,6 @@
 import type { ProductSlug } from "@/lib/products";
 import { auth } from "./auth";
+import { chat } from "./chat";
 import { realtime } from "./realtime";
 import type { ServiceContent } from "./types";
 
@@ -10,4 +11,5 @@ import type { ServiceContent } from "./types";
 export const serviceContent: Partial<Record<ProductSlug, ServiceContent>> = {
   auth,
   realtime,
+  chat,
 };

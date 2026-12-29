@@ -1,7 +1,5 @@
-import { Badge } from "@/components/ui/badge";
 import {
   Card,
-  CardAction,
   CardDescription,
   CardHeader,
   CardTitle,
@@ -11,17 +9,10 @@ const frameworks = [
   {
     name: "Next.js",
     description: "Versions 15 and 16, with the App Router.",
-    ready: true,
   },
   {
     name: "React",
     description: "Version 19.",
-    ready: true,
-  },
-  {
-    name: "TanStack Start",
-    description: "Not available yet.",
-    ready: false,
   },
 ];
 
@@ -39,19 +30,14 @@ export function FrameworkSupport() {
           >
             Supported Frameworks
           </h2>
-          <ul className="grid gap-4 md:grid-cols-3">
-            {frameworks.map(({ name, description, ready }) => (
+          <ul className="grid gap-4 sm:grid-cols-2">
+            {frameworks.map(({ name, description }) => (
               <li key={name}>
                 <Card className="h-full">
                   <CardHeader>
                     <CardTitle className="text-lg">
                       <h3>{name}</h3>
                     </CardTitle>
-                    {ready ? null : (
-                      <CardAction>
-                        <Badge variant="secondary">Coming soon</Badge>
-                      </CardAction>
-                    )}
                     <CardDescription>{description}</CardDescription>
                   </CardHeader>
                 </Card>

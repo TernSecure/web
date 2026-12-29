@@ -32,7 +32,7 @@ export function Footer() {
             <h3 className="font-semibold mb-4">Product</h3>
             <ul className="space-y-3 text-sm">
               <li>
-                <Link href="#authentication" className="text-muted-foreground transition-colors hover:text-foreground">
+                <Link href="/auth" className="text-muted-foreground transition-colors hover:text-foreground">
                   Authentication
                 </Link>
               </li>

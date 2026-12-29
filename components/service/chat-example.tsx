@@ -1,5 +1,4 @@
-import type { ReactNode } from "react";
-import { Code } from "@/components/service/text";
+import { ExamplePanel } from "@/components/service/example-panel";
 import { Badge } from "@/components/ui/badge";
 import { Bubble, BubbleContent } from "@/components/ui/bubble";
 import {
@@ -24,36 +23,11 @@ const messages = [
   { mine: true, body: "I will publish it at noon.", state: "Sending…" },
 ];
 
-function Panel({
-  title,
-  hook,
-  className,
-  children,
-}: {
-  title: string;
-  hook: string;
-  className?: string;
-  children: ReactNode;
-}) {
-  return (
-    <div className={cn("flex min-w-0 flex-col", className)}>
-      <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-b px-4 py-3">
-        <h3 className="font-semibold">{title}</h3>
-        <p className="text-sm text-muted-foreground">
-          <span className="sr-only">Data from </span>
-          <Code>{hook}</Code>
-        </p>
-      </div>
-      {children}
-    </div>
-  );
-}
-
 /** A picture of a chat, not a working one: nothing in it can be clicked. */
 export function ChatExample() {
   return (
     <div className="grid overflow-hidden rounded-lg border bg-card md:grid-cols-[2fr_3fr]">
-      <Panel
+      <ExamplePanel
         title="Rooms"
         hook="useRooms()"
         className="border-b md:border-r md:border-b-0"
@@ -80,8 +54,8 @@ export function ChatExample() {
             </li>
           ))}
         </ul>
-      </Panel>
-      <Panel title={rooms[0].name} hook="useRoom()">
+      </ExamplePanel>
+      <ExamplePanel title={rooms[0].name} hook="useRoom()">
         <ol className="flex flex-col gap-5 p-4">
           {messages.map(({ from, mine, body, state }) => (
             <li key={body}>
@@ -102,7 +76,7 @@ export function ChatExample() {
         <p className="mt-auto px-7 pb-4 text-sm text-muted-foreground">
           Leo is typing…
         </p>
-      </Panel>
+      </ExamplePanel>
     </div>
   );
 }

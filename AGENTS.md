@@ -21,6 +21,7 @@ Decided in the [domain map spike](https://lifesprintcare.atlassian.net/wiki/spac
 - `meta.json` in a folder sets its title, icon and page order. Keep `"..."` in `pages`: it stands for the pages that are not listed. `sidebarTitle` in a page sets a shorter name for the sidebar.
 - `lib/products.ts` is the one list of services (name, address, docs, status, icon). The menu, footer, home page, service pages and docs read it.
 - `lib/services/<product>.tsx` is the text and code of a service page. The layout is shared: a new service page needs only a content file, added to `lib/services/index.ts`. Its quick start repeats the installation guide of the docs, so change both.
+- Every page has a title, a description and a canonical address in its `metadata`. The image of a shared link comes from `lib/social-image.tsx`. Each host has its own sitemap: `app/(home)/site/sitemap.ts` and `app/sitemap.ts`.
 - To add a product, add it to `lib/products.ts` and add its folder with a `meta.json` that has `"root": true`.
 - Old `/docs/...` addresses redirect permanently to `/auth/...`. If you move or rename a page, add a redirect.
 - The build calls the GitHub API once per docs page for the "last updated" date (`lib/last-edit.ts`). If a request fails, the build passes and that page has no date. Set `GITHUB_TOKEN` to avoid GitHub's low limit for requests without a token. The owner and repo name are hard-coded there.

@@ -6,7 +6,7 @@ const PERMANENT = 308;
 const TEMPORARY = 307;
 
 /** Files that belong to the docs */
-const docsFiles = ["/llms-full.txt", "/sitemap.xml"];
+const docsFiles = ["/llms-full.txt"];
 
 const isUnder = (pathname: string, base: string) =>
   pathname === base || pathname.startsWith(`${base}/`);
@@ -59,6 +59,10 @@ export function proxy(request: NextRequest) {
 
   if (host === SITE_HOST) {
     if (pathname === DOCS_HOME) return redirect("/", PERMANENT);
+    // Each host has its own sitemap. `/sitemap.xml` is the one of the docs.
+    if (pathname === "/sitemap.xml") {
+      return NextResponse.rewrite(new URL("/site/sitemap.xml", request.url));
+    }
     // Docs pages, such as /auth/guides. Not permanent: browsers would remember
     // it, and the site may want such an address for itself later.
     if (

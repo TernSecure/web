@@ -22,6 +22,8 @@ export default function DocsHomePage() {
         <p className="mb-10 text-lg text-muted-foreground">
           Choose a product to read its documentation.
         </p>
+        {/* The cards have h3 titles */}
+        <h2 className="sr-only">Products</h2>
         <Cards>
           {products.map(({ slug, name, description, available }) => (
             <Card

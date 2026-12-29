@@ -95,15 +95,28 @@ export function SiteLayout({
   children: React.ReactNode;
 }) {
   return (
-    <HomeLayout
-      // A new page starts with the phone menu closed
-      key={current ?? "home"}
-      {...baseOptions()}
-      githubUrl={GITHUB_URL}
-      links={getLinks(current)}
-    >
-      <div className="flex-1">{children}</div>
-      <SiteFooter />
-    </HomeLayout>
+    <>
+      <a
+        href="#content"
+        className={cn(
+          "sr-only bg-background text-sm font-medium focus:not-sr-only focus:fixed focus:start-4 focus:top-2 focus:z-50 focus:px-4 focus:py-2",
+          focus
+        )}
+      >
+        Skip to Content
+      </a>
+      <HomeLayout
+        // A new page starts with the phone menu closed
+        key={current ?? "home"}
+        {...baseOptions()}
+        githubUrl={GITHUB_URL}
+        links={getLinks(current)}
+      >
+        <div id="content" tabIndex={-1} className="flex-1 scroll-mt-14 outline-none">
+          {children}
+        </div>
+        <SiteFooter />
+      </HomeLayout>
+    </>
   );
 }

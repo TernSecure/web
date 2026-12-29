@@ -72,7 +72,10 @@ const routes = new Set(
 );
 
 function findProblem(url) {
-  const pathname = decodeURIComponent(url.pathname).replace(/(.)\/$/, "$1");
+  const pathname = decodeURIComponent(url.pathname)
+    .replace(/(.)\/$/, "$1")
+    // proxy.ts serves the docs of a product at /docs/<product> too
+    .replace(/^\/docs(?=\/)/, "");
   const page = pages.get(pathname);
   if (!page) {
     const found =

@@ -14,7 +14,8 @@ const isUnder = (pathname: string, base: string) =>
 /**
  * One app serves two hosts: the docs on `docs.ternsecure.com` and the marketing
  * site on `ternsecure.com`. Any other host, such as localhost or a Vercel
- * preview, serves both: the site at `/` and the docs landing page at `/docs`.
+ * preview, serves both: the site at `/` and `/<product>`, the docs landing page
+ * at `/docs`, and the first docs page of a product at `/docs/<product>`.
  */
 export function proxy(request: NextRequest) {
   const host = request.headers.get("host")?.toLowerCase().split(":")[0];
@@ -29,10 +30,21 @@ export function proxy(request: NextRequest) {
     return NextResponse.redirect(url, status);
   };
 
-  // The docs were at /docs/... before each product had its own section, and
-  // they were all about auth.
+  const service = products.find(({ slug }) => pathname === `/${slug}`);
+
   if (pathname.startsWith("/docs/")) {
     const rest = pathname.slice("/docs".length);
+    // The site links to the docs of a product with /docs/<product>, because
+    // /<product> is the page about it.
+    if (products.some(({ slug }) => isUnder(rest, `/${slug}`))) {
+      const isProductHome = products.some(({ slug }) => rest === `/${slug}`);
+      const servesBoth = host !== SITE_HOST && host !== DOCS_HOST;
+      return isProductHome && servesBoth
+        ? NextResponse.rewrite(new URL(rest, request.url))
+        : redirect(rest, PERMANENT);
+    }
+    // The docs were at /docs/... before each product had its own section, and
+    // they were all about auth.
     // Shared text that used to be published as pages by mistake
     const to = isUnder(rest, "/_partial") ? "/auth" : `/auth${rest}`;
     return redirect(to, PERMANENT);
@@ -47,14 +59,20 @@ export function proxy(request: NextRequest) {
 
   if (host === SITE_HOST) {
     if (pathname === DOCS_HOME) return redirect("/", PERMANENT);
-    // Not permanent: browsers would remember it, and the site may want an
-    // address like ternsecure.com/chat for itself later.
+    // Docs pages, such as /auth/guides. Not permanent: browsers would remember
+    // it, and the site may want such an address for itself later.
     if (
       docsFiles.includes(pathname) ||
-      products.some(({ slug }) => isUnder(pathname, `/${slug}`))
+      products.some(({ slug }) => pathname.startsWith(`/${slug}/`))
     ) {
       return redirect(pathname, TEMPORARY);
     }
+  }
+
+  if (service && host !== DOCS_HOST) {
+    return NextResponse.rewrite(
+      new URL(`/services/${service.slug}`, request.url)
+    );
   }
 
   return NextResponse.next();

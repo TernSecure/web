@@ -9,8 +9,9 @@ Decided in the [domain map spike](https://lifesprintcare.atlassian.net/wiki/spac
 - `ternsecure.com` is the overview: what TernSecure offers and links to each product.
 - `docs.ternsecure.com/{auth,realtime,chat,voice}` is the documentation: one Fumadocs site, one section per product, one search.
 - `docs.ternsecure.com/<product>` paths, not a subdomain per product.
-- Both hosts are served by this app. `proxy.ts` chooses by host name. A page has the same path on every host, so link to `/auth/...`, without a host.
-- On any other host (localhost, Vercel previews) the site is at `/` and the docs landing page is at `/docs`.
+- Both hosts are served by this app. `proxy.ts` chooses by host name. Link without a host.
+- `/auth`, `/realtime`, `/chat` and `/voice` are two pages each: on `ternsecure.com` the page about the service (`app/(home)/services/[slug]`), and on `docs.ternsecure.com` the first page of its docs. From the site, link to the docs with `/docs/<product>`. Deeper pages, such as `/auth/guides/theme`, are always docs.
+- On any other host (localhost, Vercel previews) the site is at `/` and `/<product>`, the docs landing page is at `/docs`, and the first docs page of a product is at `/docs/<product>`. There, a docs link to `/auth` opens the page about the service.
 
 ## Things the code doesn't make obvious
 
@@ -18,6 +19,7 @@ Decided in the [domain map spike](https://lifesprintcare.atlassian.net/wiki/spac
 - `docs.ternsecure.com` and `ternsecure.com` are the same deployment. A change to a layout, route or global style can affect both.
 - Each product is a folder in `content/`. Every `.mdx` file in it becomes a public page and appears in the sidebar by itself. `content/_partial` holds text shared by several pages, and is not published.
 - `meta.json` in a folder sets its title, icon and page order. Keep `"..."` in `pages`: it stands for the pages that are not listed. `sidebarTitle` in a page sets a shorter name for the sidebar.
+- `lib/products.ts` is the one list of services (name, address, docs, status, icon). The menu, footer, home page, service pages and docs read it.
 - To add a product, add it to `lib/products.ts` and add its folder with a `meta.json` that has `"root": true`.
 - Old `/docs/...` addresses redirect permanently to `/auth/...`. If you move or rename a page, add a redirect.
 - The build calls the GitHub API once per docs page for the "last updated" date (`lib/last-edit.ts`). If a request fails, the build passes and that page has no date. Set `GITHUB_TOKEN` to avoid GitHub's low limit for requests without a token. The owner and repo name are hard-coded there.

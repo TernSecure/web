@@ -87,7 +87,7 @@ export default async function ServicePage(
       </div>
 
       {overview ? (
-        <Section id="overview" title="Overview">
+        <Section id="overview">
           <div className="grid gap-10 lg:grid-cols-2">
             <div className="flex flex-col gap-4 text-lg leading-relaxed text-pretty text-muted-foreground">
               {overview.text.map((paragraph, index) => (
@@ -95,7 +95,7 @@ export default async function ServicePage(
               ))}
             </div>
             <div>
-              <h3 className="mb-3 font-semibold">Use It When</h3>
+              <h2 className="mb-3 font-semibold">Use It When</h2>
               <ul className="flex flex-col gap-3">
                 {overview.useWhen.map((reason) => (
                   <li key={reason} className="flex gap-3">

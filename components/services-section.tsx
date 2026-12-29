@@ -1,13 +1,4 @@
-import Link from "next/link";
-import { ServiceIcon } from "@/components/service-icon";
-import { ServiceStatus } from "@/components/service-status";
-import {
-  Card,
-  CardAction,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { ServiceCard } from "@/components/service-card";
 import { products } from "@/lib/products";
 
 export function ServicesSection() {
@@ -18,30 +9,9 @@ export function ServicesSection() {
           Services
         </h2>
         <ul className="mx-auto grid max-w-5xl gap-4 sm:grid-cols-2">
-          {products.map(({ slug, fullName, summary, available }) => (
-            <li key={slug}>
-              {/* The link covers the whole card */}
-              <Card className="relative h-full transition-colors focus-within:border-ring hover:bg-accent">
-                <CardHeader>
-                  <CardTitle className="flex items-center gap-2.5 text-lg">
-                    <ServiceIcon service={slug} />
-                    <h3>
-                      <Link
-                        href={`/${slug}`}
-                        className="outline-none after:absolute after:inset-0 after:rounded-lg focus-visible:after:ring-2 focus-visible:after:ring-ring"
-                      >
-                        {fullName}
-                      </Link>
-                    </h3>
-                  </CardTitle>
-                  <CardAction>
-                    <ServiceStatus available={available} />
-                  </CardAction>
-                  <CardDescription className="col-span-full">
-                    {summary}
-                  </CardDescription>
-                </CardHeader>
-              </Card>
+          {products.map((product) => (
+            <li key={product.slug}>
+              <ServiceCard product={product} />
             </li>
           ))}
         </ul>

@@ -40,8 +40,16 @@ export default async function ServicePage(
   const product = getProduct((await props.params).slug);
   if (!product) notFound();
   const { slug, fullName, summary, available, docs } = product;
-  const { overview, features, quickStart, howItWorks, goodToKnow, npm, github } =
-    serviceContent[slug] ?? {};
+  const {
+    overview,
+    example,
+    features,
+    quickStart,
+    howItWorks,
+    goodToKnow,
+    npm,
+    github,
+  } = serviceContent[slug] ?? {};
 
   return (
     <SiteLayout current={slug}>
@@ -100,6 +108,12 @@ export default async function ServicePage(
               </ul>
             </div>
           </div>
+        </Section>
+      ) : null}
+
+      {example ? (
+        <Section id="example" title="Example" intro={example.intro}>
+          {example.content}
         </Section>
       ) : null}
 

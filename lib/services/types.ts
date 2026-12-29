@@ -25,6 +25,8 @@ export interface ServiceContent {
     /** When to use it */
     useWhen: string[];
   };
+  /** What it can look like, with sample data. Nothing in it works. */
+  example?: { intro: ReactNode; content: ReactNode };
   /** Facts, not slogans */
   features?: { title: string; text: ReactNode }[];
   quickStart?: {

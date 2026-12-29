@@ -26,7 +26,7 @@ Decided in the [domain map spike](https://lifesprintcare.atlassian.net/wiki/spac
 ## Frontend
 
 - UI is shadcn/ui, Tailwind and Fumadocs UI. Do not add another component library.
-- Use semantic theme tokens (`bg-background`, `text-muted-foreground`, `bg-primary`), not hex colors or palette classes like `bg-blue-500`. The home page adds its own variables in `app/globals.home.css`.
+- Use semantic theme tokens (`bg-background`, `text-muted-foreground`, `bg-primary`), not hex colors or palette classes like `bg-blue-500`. All of them are in `app/globals.css`, for the site and the docs, with one color per service and the colors of code.
 - Add components with the shadcn CLI: `pnpm dlx shadcn@latest add <component>`.
 - Prefer Server Components. Add `"use client"` only for state, effects or browser APIs.
 - Every page must work in light and dark mode, on a phone, and with the keyboard.

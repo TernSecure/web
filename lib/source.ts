@@ -1,8 +1,10 @@
 import { type InferPageType, loader } from "fumadocs-core/source";
 import { lucideIconsPlugin } from "fumadocs-core/source/lucide-icons";
 import { metaSchema, pageSchema } from "fumadocs-core/source/schema";
+import { applyMdxPreset } from "fumadocs-mdx/config";
 import { defineDocs } from "fumadocs-mdx/macro";
 import { z } from "zod";
+import { codeThemes } from "@/lib/code-theme";
 
 const docs = defineDocs({
   dir: "content",
@@ -10,6 +12,9 @@ const docs = defineDocs({
     // `_partial` holds text shared by several pages, not pages
     files: ["**/*.mdx", "!_partial/**"],
     async: false,
+    mdxOptions: applyMdxPreset({
+      rehypeCodeOptions: { themes: codeThemes },
+    }),
     schema: pageSchema.extend({
       title: z.string(),
       /** A shorter title for the sidebar */

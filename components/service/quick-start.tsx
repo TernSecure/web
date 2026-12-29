@@ -14,10 +14,12 @@ export function QuickStart({
   available: boolean;
   quickStart: NonNullable<ServiceContent["quickStart"]>;
 }) {
+  const first = available && install ? install : notPublished;
+
   return (
     <Section id="quick-start" title="Quick Start" intro={before}>
       <ol className="flex flex-col gap-12">
-        {[available ? install : notPublished, ...steps].map((step, index) => (
+        {[first, ...steps].map((step, index) => (
           <li key={step.title} className="grid gap-5 lg:grid-cols-[2fr_3fr] lg:gap-10">
             <div className="flex gap-4">
               {/* The list already gives the number to screen readers */}

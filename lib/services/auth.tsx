@@ -1,10 +1,5 @@
-import Link from "next/link";
+import { Code, TextLink } from "@/components/service/text";
 import type { ServiceContent } from "./types";
-
-const link =
-  "rounded-sm font-medium text-foreground underline underline-offset-4 outline-none focus-visible:ring-2 focus-visible:ring-ring";
-
-const code = "font-mono text-[0.9em] text-foreground";
 
 // The samples are the ones of content/auth/getting-started/installation.mdx and
 // content/_partial. Change them together.
@@ -25,8 +20,8 @@ export const auth: ServiceContent = {
       title: "Sign-In and Sign-Up Forms",
       text: (
         <>
-          <code className={code}>SignIn</code> and{" "}
-          <code className={code}>SignUp</code> are complete forms with email and
+          <Code>SignIn</Code> and{" "}
+          <Code>SignUp</Code> are complete forms with email and
           password, email verification, password reset, and social providers.
         </>
       ),
@@ -35,7 +30,7 @@ export const auth: ServiceContent = {
       title: "User Button",
       text: (
         <>
-          <code className={code}>UserButton</code> shows the photo or the
+          <Code>UserButton</Code> shows the photo or the
           initial of the user and signs them out. For a visitor, it opens your
           sign-in page.
         </>
@@ -45,7 +40,7 @@ export const auth: ServiceContent = {
       title: "Session Cookies",
       text: (
         <>
-          The session is in <code className={code}>httpOnly</code> cookies. The
+          The session is in <Code>httpOnly</Code> cookies. The
           proxy renews an expired ID token, so the user stays signed in.
         </>
       ),
@@ -59,9 +54,9 @@ export const auth: ServiceContent = {
       text: (
         <>
           The forms are light or dark, or follow the system setting.{" "}
-          <Link className={link} href="/auth/guides/theme">
+          <TextLink href="/auth/guides/theme">
             Change the theme
-          </Link>
+          </TextLink>
           .
         </>
       ),
@@ -70,7 +65,7 @@ export const auth: ServiceContent = {
       title: "Next.js App Router",
       text: (
         <>
-          <code className={code}>auth()</code> reads the user in Server
+          <Code>auth()</Code> reads the user in Server
           Components, Server Actions, and Route Handlers.
         </>
       ),
@@ -82,9 +77,9 @@ export const auth: ServiceContent = {
         You need a Next.js 16 app with the App Router and TypeScript, and a
         Firebase project with a web app, a service account, and the
         Email/Password provider turned on.{" "}
-        <Link className={link} href="/auth/firebase/initialize">
+        <TextLink href="/auth/firebase/initialize">
           Set up Firebase
-        </Link>
+        </TextLink>
         .
       </>
     ),
@@ -92,8 +87,8 @@ export const auth: ServiceContent = {
       title: "Install the Beta",
       text: (
         <>
-          Use the <code className={code}>canary</code> version. The{" "}
-          <code className={code}>latest</code> version on npm, 5.1.9, is older
+          Use the <Code>canary</Code> version. The{" "}
+          <Code>latest</Code> version on npm, 5.1.9, is older
           and does not have the code on this page.
         </>
       ),
@@ -176,7 +171,7 @@ export const { GET, POST } = createTernSecureNextJsHandler();`,
         text: (
           <>
             The provider keeps the session in cookies, so the server can read
-            it. <code className={code}>ternUIUrl</code> is the script that draws
+            it. <Code>ternUIUrl</Code> is the script that draws
             the forms.
           </>
         ),
@@ -233,8 +228,8 @@ export default function Page() {
         text: (
           <>
             Add a user in the Firebase console, under Authentication. Then run{" "}
-            <code className={code}>npm run dev</code>, open{" "}
-            <code className={code}>http://localhost:3000</code>, and sign in.
+            <Code>npm run dev</Code>, open{" "}
+            <Code>http://localhost:3000</Code>, and sign in.
             TernSecure asks a new user to verify their email address first.
           </>
         ),
@@ -272,7 +267,7 @@ export default async function Page() {
       "The browser sends the token to the API route in your app. The route verifies it and sets the session cookies.",
       "On each request, the proxy checks the cookies before the page renders. Without a session, it opens your sign-in page.",
       <>
-        Your page calls <code className={code}>auth()</code> and gets the user.
+        Your page calls <Code>auth()</Code> and gets the user.
       </>,
     ],
   },
@@ -301,12 +296,12 @@ export default async function Page() {
       title: "User Button After a Reload",
       text: (
         <>
-          With cookie sessions, <code className={code}>UserButton</code> shows
+          With cookie sessions, <Code>UserButton</Code> shows
           “Sign In” after the page reloads, even for a signed-in user. Until a
-          fix is out, use <code className={code}>useAuth</code> and{" "}
-          <Link className={link} href="/auth/guides/auth-state#sign-out">
+          fix is out, use <Code>useAuth</Code> and{" "}
+          <TextLink href="/auth/guides/auth-state#sign-out">
             your own button
-          </Link>
+          </TextLink>
           .
         </>
       ),
@@ -316,9 +311,9 @@ export default async function Page() {
       text: (
         <>
           A session belongs to one host by default.{" "}
-          <Link className={link} href="/auth/guides/cookies">
+          <TextLink href="/auth/guides/cookies">
             Share it across subdomains
-          </Link>
+          </TextLink>
           .
         </>
       ),

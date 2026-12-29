@@ -63,7 +63,7 @@ export default async function ServicePage(
               {quickStart ? (
                 <Button size="lg" asChild>
                   <a href="#quick-start">
-                    Get Started
+                    {available ? "Get Started" : "See the Preview"}
                     <ArrowDown aria-hidden="true" />
                   </a>
                 </Button>

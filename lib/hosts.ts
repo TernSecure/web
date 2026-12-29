@@ -13,5 +13,11 @@ export const DOCS_URL = `https://${DOCS_HOST}`;
  */
 export const DOCS_HOME = "/docs";
 
+/** What the site is, for search results and shared links. */
+export const SITE_TITLE =
+  "Authentication, Realtime, Chat, and Voice for Your React App";
+export const SITE_DESCRIPTION =
+  "SDKs for developers who build with Next.js and React. Start with Authentication today.";
+
 export const GITHUB_URL = "https://github.com/TernSecure";
 export const NPM_URL = "https://www.npmjs.com/package/@tern-secure/nextjs";

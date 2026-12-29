@@ -2,7 +2,7 @@ import type { MetadataRoute } from "next";
 import { DOCS_URL } from "@/lib/hosts";
 import { source } from "@/lib/source";
 
-/** The sitemap of the docs host. `proxy.ts` sends ternsecure.com here too. */
+/** The sitemap of the docs host. The one of the site is in `(home)/site`. */
 export default function sitemap(): MetadataRoute.Sitemap {
   return [
     { url: DOCS_URL },

@@ -13,11 +13,11 @@ const facts = [
   },
   {
     title: "Chat Is Built on Realtime",
-    text: "Messages, read receipts, and typing use the connection that Realtime keeps open. Add Realtime alone if you only need presence or events.",
+    text: "Messages, read receipts, and typing use the connection that Realtime keeps open. Add Realtime alone if you only need to show who is online.",
   },
   {
     title: "Voice Uses Your Phone Server",
-    text: "Voice connects the browser to your SIP server. Your server gives each signed-in user their own SIP login.",
+    text: "Voice connects the browser to your SIP server. Your server gives each signed-in user their own SIP account.",
   },
 ];
 

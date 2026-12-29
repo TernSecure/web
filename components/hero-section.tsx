@@ -1,6 +1,7 @@
 import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
+import { SITE_TITLE } from "@/lib/hosts";
 
 export function HeroSection() {
   return (
@@ -8,7 +9,7 @@ export function HeroSection() {
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-4xl text-center">
           <h1 className="mb-6 text-4xl font-semibold tracking-tighter text-balance sm:text-5xl lg:text-6xl">
-            Authentication, Realtime, Chat, and Voice for Your React App
+            {SITE_TITLE}
           </h1>
           <p className="mx-auto mb-8 max-w-2xl text-lg leading-relaxed text-balance text-muted-foreground">
             TernSecure is a set of SDKs for developers who build with Next.js

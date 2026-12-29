@@ -1,8 +1,9 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { RootProvider } from "fumadocs-ui/provider/next";
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next"
+import { SITE_DESCRIPTION, SITE_TITLE, SITE_URL } from "@/lib/hosts";
 import { products } from "@/lib/products";
 import "./globals.css";
 
@@ -17,8 +18,20 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "TernSecure",
-  description: "Built for modern apps",
+  metadataBase: new URL(SITE_URL),
+  title: `TernSecure: ${SITE_TITLE}`,
+  description: SITE_DESCRIPTION,
+  // Next.js adds the title, the description and the image of each page
+  openGraph: { siteName: "TernSecure", type: "website", locale: "en_US" },
+  twitter: { card: "summary_large_image" },
+};
+
+export const viewport: Viewport = {
+  // `--background` of globals.css: browsers do not read a variable here
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
+    { media: "(prefers-color-scheme: dark)", color: "#0b0b0b" },
+  ],
 };
 
 export default function RootLayout({

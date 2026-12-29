@@ -34,7 +34,7 @@ export const products = [
     fullName: "Realtime",
     description: "Documentation for TernSecure Realtime.",
     summary:
-      "A live, encrypted connection for your users, with presence and events.",
+      "A live, encrypted connection for your users that shows who is online.",
     available: false,
     docs: null,
     icon: Radio,

@@ -61,6 +61,12 @@ Pass the same `cookies` to `clearNextSessionCookie` when you [sign out](/auth/gu
   you trust all of your subdomains.
 </Callout>
 
+## Cookie names
+
+In production, the names of the ID token and refresh token cookies start with `__Secure-`. Browsers accept these cookies only over HTTPS. In development, the names start with `__dev_`.
+
+Older `canary` versions used `__HOST-` in production, which browsers refuse together with `domain`. After you update, users who were signed in must sign in once more.
+
 ## Cookie options
 
 Every option is optional.

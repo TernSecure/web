@@ -6,7 +6,7 @@ description: Add a sign-up page with the SignUp component.
 
 import { Step, Steps } from "fumadocs-ui/components/steps";
 
-`SignUp` is a complete sign-up form. This guide needs the setup from the [installation guide](/auth/getting-started/installation).
+`SignUp` is a complete sign-up form: email and password, or a one-time code sent by email. This guide needs the setup from the [installation guide](/auth/getting-started/installation).
 
 <Steps>
 <Step>
@@ -41,3 +41,19 @@ NEXT_PUBLIC_SIGN_UP_URL=/sign-up
 
 </Step>
 </Steps>
+
+## Use a code instead of a password
+
+Set `strategy` to ask only for an email address, then for a code sent to it:
+
+```tsx title="app/sign-up/[[...sign-up]]/page.tsx"
+import { SignUp } from "@tern-secure/nextjs";
+
+export default function Page() {
+  return <SignUp strategy="email_code" />;
+}
+```
+
+The default is `"password"`. Codes need a store and an email service first: see [Email Codes](/auth/guides/email-codes).
+
+To change the colors, see [Theme and Appearance](/auth/guides/theme).

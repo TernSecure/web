@@ -1,6 +1,6 @@
 ---
 title: Theme and Appearance
-description: Choose a light or dark theme for the sign-in and sign-up forms, and add your logo.
+description: Choose a light or dark theme for the sign-in and sign-up forms, change their colors, and add your logo.
 ---
 
 ## Choose a theme
@@ -52,3 +52,19 @@ export default function Page() {
 | `logoImageUrl` | Not set | Address of your logo |
 | `logoPlacement` | `"inside"` | `"inside"`, `"outside"` or `"none"` |
 | `socialButtonsPlacement` | `"bottom"` | `"top"` or `"bottom"` |
+
+## Change the colors
+
+The global CSS of your app does not change the forms: a rule such as `button { … }` or `* { padding: 0 }` has no effect on them. Change their colors and corners with variables on `.tern`, the element around each form:
+
+```css title="app/globals.css"
+.tern {
+  --tern-primary: oklch(0.55 0.2 260) !important;
+  --tern-primary-foreground: oklch(1 0 0) !important;
+  --tern-radius: 0.25rem !important;
+}
+```
+
+`!important` is needed because the forms set their own values for the light and the dark theme. Your value is used in both, so check the contrast in each.
+
+If you updated from an older `canary` version, remove the CSS that you added only to repair the forms, and move other changes to these variables.

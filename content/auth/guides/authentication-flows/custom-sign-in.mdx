@@ -6,7 +6,7 @@ description: Add a sign-in page with the SignIn component.
 
 import { Step, Steps } from "fumadocs-ui/components/steps";
 
-`SignIn` is a complete sign-in form: email and password, social providers and password reset. This guide needs the setup from the [installation guide](/auth/getting-started/installation).
+`SignIn` is a complete sign-in form: email and password, one-time codes, social providers and password reset. This guide needs the setup from the [installation guide](/auth/getting-started/installation).
 
 <Steps>
 <Step>
@@ -64,6 +64,18 @@ export default function Page() {
 ```
 
 The names are `google`, `apple`, `microsoft`, `github`, `twitter` and `facebook`. `mode` is `"popup"` or `"redirect"`. Before you use `"redirect"`, read [the best practices](/auth/firebase/redirect-best-practices).
+
+## Use a code instead of a password
+
+```tsx title="app/sign-in/[[...sign-in]]/page.tsx"
+import { SignIn } from "@tern-secure/nextjs";
+
+export default function Page() {
+  return <SignIn preferredEmailStrategy="email_code" />;
+}
+```
+
+The default is `"password"`. Codes need a store and an email service first: see [Email Codes](/auth/guides/email-codes).
 
 ## Choose where users go after sign-in
 

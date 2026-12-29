@@ -23,6 +23,11 @@ export const auth: ServiceContent = {
           <Code>SignIn</Code> and{" "}
           <Code>SignUp</Code> are complete forms with email and
           password, email verification, password reset, and social providers.
+          They can also use a{" "}
+          <TextLink href="/auth/guides/email-codes">
+            one-time code by email
+          </TextLink>{" "}
+          instead of a password.
         </>
       ),
     },
@@ -47,7 +52,16 @@ export const auth: ServiceContent = {
     },
     {
       title: "Organizations",
-      text: "Give each organization its own users with Firebase tenants. Set one tenant for the whole app, or choose it for each request in the proxy.",
+      text: (
+        <>
+          Give each organization its own users with Firebase tenants. Set one
+          tenant for the whole app, or{" "}
+          <TextLink href="/auth/guides/tenants">
+            choose it for each request
+          </TextLink>{" "}
+          in the proxy.
+        </>
+      ),
     },
     {
       title: "Light and Dark Theme",

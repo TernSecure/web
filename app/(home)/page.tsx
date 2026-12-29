@@ -1,18 +1,18 @@
-import { HeroSection } from "@/components/hero-section";
-import { AuthenticationSection } from "@/components/auth-section";
+import { CodeSection } from "@/components/code-section";
 import { FrameworkSupport } from "@/components/framework-support";
-import { CodeDemo } from "@/components/code-demo";
+import { HeroSection } from "@/components/hero-section";
 import { Footer } from "@/components/home-footer";
+import { ServicesSection } from "@/components/services-section";
+import { TogetherSection } from "@/components/together-section";
 
 export default function HomePage() {
   return (
     <div className="min-h-screen">
-      <main>
-        <HeroSection />
-        <AuthenticationSection />
-        <CodeDemo />
-        <FrameworkSupport />
-      </main>
+      <HeroSection />
+      <ServicesSection />
+      <TogetherSection />
+      <CodeSection />
+      <FrameworkSupport />
       <Footer />
     </div>
   );

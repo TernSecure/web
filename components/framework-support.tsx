@@ -1,68 +1,65 @@
-import { Badge } from "@/components/ui/badge"
-import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Check, Clock } from "lucide-react"
+import { Badge } from "@/components/ui/badge";
+import {
+  Card,
+  CardAction,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 
 const frameworks = [
   {
     name: "Next.js",
-    versions: "13, 14, 15, 16",
-    status: "ready",
-    description: "Full support for App Router",
+    description: "Versions 15 and 16, with the App Router.",
+    ready: true,
   },
   {
     name: "React",
-    versions: "19+",
-    status: "ready",
-    description: "Works with any React application",
+    description: "Version 19.",
+    ready: true,
   },
   {
     name: "TanStack Start",
-    versions: "Coming Soon",
-    status: "development",
-    description: "Support in active development",
+    description: "Not available yet.",
+    ready: false,
   },
-]
+];
 
 export function FrameworkSupport() {
   return (
-    <section className="py-16 md:py-20 lg:py-24 bg-muted/30">
+    <section
+      aria-labelledby="frameworks"
+      className="border-t bg-muted/30 py-16 md:py-20"
+    >
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="mx-auto max-w-3xl text-center mb-12 md:mb-16">
-          <h2 className="text-3xl font-semibold tracking-tight text-balance sm:text-4xl mb-4">Framework Support</h2>
-          <p className="text-lg text-muted-foreground leading-relaxed">
-            Built for Next.js and React, with more frameworks on the way.
-          </p>
-        </div>
-
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 max-w-4xl mx-auto">
-          {frameworks.map(({ name, versions, status, description }) => (
-            <Card key={name}>
-              <CardHeader>
-                <CardTitle className="text-lg">
-                  <h3>{name}</h3>
-                </CardTitle>
-                <CardDescription>{versions}</CardDescription>
-                <CardAction>
-                  {status === "ready" ? (
-                    <Badge>
-                      <Check aria-hidden="true" />
-                      Ready
-                    </Badge>
-                  ) : (
-                    <Badge variant="secondary">
-                      <Clock aria-hidden="true" />
-                      In Dev
-                    </Badge>
-                  )}
-                </CardAction>
-              </CardHeader>
-              <CardContent className="text-sm leading-relaxed text-muted-foreground">
-                {description}
-              </CardContent>
-            </Card>
-          ))}
+        <div className="mx-auto max-w-5xl">
+          <h2
+            id="frameworks"
+            className="mb-10 text-3xl font-semibold tracking-tight text-balance sm:text-4xl"
+          >
+            Supported Frameworks
+          </h2>
+          <ul className="grid gap-4 md:grid-cols-3">
+            {frameworks.map(({ name, description, ready }) => (
+              <li key={name}>
+                <Card className="h-full">
+                  <CardHeader>
+                    <CardTitle className="text-lg">
+                      <h3>{name}</h3>
+                    </CardTitle>
+                    {ready ? null : (
+                      <CardAction>
+                        <Badge variant="secondary">Coming soon</Badge>
+                      </CardAction>
+                    )}
+                    <CardDescription>{description}</CardDescription>
+                  </CardHeader>
+                </Card>
+              </li>
+            ))}
+          </ul>
         </div>
       </div>
     </section>
-  )
+  );
 }

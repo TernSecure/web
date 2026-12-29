@@ -9,7 +9,7 @@ export default function Layout({ children }: LayoutProps<"/">) {
       links={[
         {
           text: "Authentication",
-          url: "/",
+          url: "/auth",
           icon: <ServiceIcon service="auth" />,
         },
         { text: "Docs", url: "/docs" },

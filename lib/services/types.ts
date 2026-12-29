@@ -30,8 +30,11 @@ export interface ServiceContent {
   quickStart?: {
     /** What the reader needs before the first step */
     before: ReactNode;
-    /** Step 1. Until the package is on npm, a note replaces the command. */
-    install: Step;
+    /**
+     * Step 1. Until the package is on npm, a note replaces it, so it can be
+     * `null` until then.
+     */
+    install: Step | null;
     /** Two to four more steps */
     steps: Step[];
   };

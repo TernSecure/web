@@ -1,5 +1,10 @@
-import { ServiceIcon, type ServiceSlug } from "@/components/service-icon";
+import { ServiceIcon } from "@/components/service-icon";
+import { products, type ProductSlug } from "@/lib/products";
 import { cn } from "@/lib/utils";
+
+const unpublished = products
+  .filter(({ available }) => !available)
+  .map(({ fullName }) => fullName);
 
 const facts = [
   {
@@ -22,7 +27,7 @@ function Block({
   text,
   className,
 }: {
-  service: ServiceSlug;
+  service: ProductSlug;
   name: string;
   text: string;
   className?: string;
@@ -58,8 +63,10 @@ export function TogetherSection() {
             How They Work Together
           </h2>
           <p className="mb-10 max-w-2xl text-lg leading-relaxed text-pretty text-muted-foreground">
-            Use one service or combine them. Realtime, Chat, and Voice are not
-            on npm yet.
+            Use one service or combine them.
+            {unpublished.length > 0
+              ? ` Not on npm yet: ${new Intl.ListFormat("en").format(unpublished)}.`
+              : null}
           </p>
           <div className="grid items-center gap-10 lg:grid-cols-2">
             <figure>

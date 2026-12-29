@@ -29,16 +29,16 @@ Open http://localhost:3000. No environment variables are needed.
 |---|---|
 | `content/<product>` | The docs pages of each product, in MDX |
 | `content/_partial` | Text shared by several docs pages. Not published |
-| `lib/products.ts` | The list of products |
+| `lib/products.ts` | The list of services: name, docs, status and icon |
 | `proxy.ts` | Which host shows what, and the redirects |
 | `app/(docs)` | The docs pages |
 | `app/docs` | The docs landing page |
-| `app/(home)` | The home page |
-| `components` | The home page sections and the UI components |
+| `app/(home)` | The home page and the page of each service |
+| `components` | The menu, the footer, the home page sections and the UI components |
 
 ## Hosts
 
-`docs.ternsecure.com` shows the docs and `ternsecure.com` shows the home page. On localhost, the home page is at `/`, the docs landing page is at `/docs` and each product is at `/auth`, `/realtime`, `/chat` and `/voice`.
+`docs.ternsecure.com` shows the docs and `ternsecure.com` shows the home page and a page per service. On localhost, the home page is at `/`, the services are at `/auth`, `/realtime`, `/chat` and `/voice`, the docs landing page is at `/docs`, and the docs of a product start at `/docs/auth`.
 
 ## Add a docs page
 

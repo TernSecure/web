@@ -1,5 +1,6 @@
 import Link from "next/link"
-import { Shield, Github, Twitter } from "lucide-react"
+import { Github } from "lucide-react"
+import { TernSecureIcon } from "@/app/layout.client"
 
 export function Footer() {
   return (
@@ -8,8 +9,8 @@ export function Footer() {
         <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
           <div className="lg:col-span-2">
             <Link href="/" className="flex items-center gap-2 mb-4">
-              <Shield className="h-6 w-6 text-primary" />
-              <span className="text-xl font-bold">TernSecure</span>
+              <TernSecureIcon aria-hidden="true" className="size-6 text-primary" />
+              <span className="text-xl font-semibold">TernSecure</span>
             </Link>
             <p className="text-sm text-muted-foreground leading-relaxed max-w-md">
               Simplifying Firebase Authentication for Next.js and React applications.
@@ -22,7 +23,7 @@ export function Footer() {
                 className="text-muted-foreground transition-colors hover:text-foreground"
                 aria-label="GitHub"
               >
-                <Github className="h-5 w-5" />
+                <Github aria-hidden="true" className="size-5" />
               </a>
             </div>
           </div>
@@ -36,7 +37,7 @@ export function Footer() {
                 </Link>
               </li>
               <li>
-                <span className="text-muted-foreground/50 cursor-not-allowed">Realtime (Coming Soon)</span>
+                <span className="text-muted-foreground">Realtime (Coming Soon)</span>
               </li>
               <li>
                 <Link href="/docs" className="text-muted-foreground transition-colors hover:text-foreground">

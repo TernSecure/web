@@ -1,0 +1,130 @@
+---
+title: Tenants
+description: Give each organization its own users with Firebase tenants, and choose the tenant for your app or for each request.
+---
+
+A Firebase tenant is a separate group of users in your Firebase project. The same email address can have a different account in each tenant.
+
+## Before you start
+
+Tenants need [Google Cloud Identity Platform](https://docs.cloud.google.com/identity-platform/docs/multi-tenancy-quickstart). Upgrade your Firebase project, allow tenants, create one for each organization, and turn on the sign-in providers in each tenant.
+
+This guide needs the setup from the [installation guide](/auth/getting-started/installation).
+
+## Use one tenant for the whole app
+
+Set the tenant ID in an environment variable. The forms and the auth API route both read it.
+
+```bash title=".env.local"
+NEXT_PUBLIC_FIREBASE_TENANT_ID=acme-a1b2c
+```
+
+## Use one tenant per host
+
+If each organization has its own host, choose the tenant in the proxy. Leave `NEXT_PUBLIC_FIREBASE_TENANT_ID` out: the auth API route would use it for every host.
+
+First write a function that finds the tenant of a host. This one uses a list, but you can read a database:
+
+```ts title="lib/tenants.ts"
+const tenants: Record<string, string> = {
+  "acme.example.com": "acme-a1b2c",
+  "globex.example.com": "globex-d3e4f",
+};
+
+export function getTenantId(host: string | null): string | undefined {
+  return host ? tenants[host] : undefined;
+}
+```
+
+Then pass a function as the second argument of `ternSecureProxy`. It runs on each request:
+
+```ts title="proxy.ts"
+import { createRouteMatcher, ternSecureProxy } from "@tern-secure/nextjs/server";
+import { getTenantId } from "@/lib/tenants";
+
+const isPublicRoute = createRouteMatcher([
+  "/sign-in(.*)",
+  "/sign-up(.*)",
+  "/api/auth/(.*)",
+]);
+
+export default ternSecureProxy(
+  async (auth, request) => {
+    if (!isPublicRoute(request)) {
+      await auth.protect();
+    }
+  },
+  (request) => ({ tenantId: getTenantId(request.headers.get("host")) }), // [!code highlight]
+);
+
+export const config = {
+  matcher: [
+    "/((?!_next|[^?]*\\.(?:html?|css|js(?!on)|jpe?g|webp|png|gif|svg|ttf|woff2?|ico|csv|docx?|xlsx?|zip|webmanifest)).*)",
+    "/(api|trpc)(.*)",
+  ],
+};
+```
+
+`TernSecureProvider` gets the tenant from the proxy. Do not set its `tenantId` prop, because the prop wins.
+
+## Use a shared sign-in page
+
+If all organizations sign in on one host, read the tenant from the URL. Set the name of the parameter on the provider:
+
+```tsx title="app/layout.tsx"
+<TernSecureProvider
+  persistence="browserCookie"
+  tenantIdParam="org_id" // [!code highlight]
+  ternUIUrl="https://cdn.jsdelivr.net/npm/@tern-secure/auth@canary/dist/ternsecure.browser.js"
+>
+  {children}
+</TernSecureProvider>
+```
+
+Then link to the page with the tenant ID, for example `/sign-in?org_id=acme-a1b2c`. `SignIn` and `SignUp` keep the parameter in the URL between their screens.
+
+## Which tenant is used
+
+The forms use the first one that is set:
+
+1. The `tenantId` prop of `TernSecureProvider`
+2. The tenant from the proxy
+3. `NEXT_PUBLIC_FIREBASE_TENANT_ID`
+4. The URL parameter named by `tenantIdParam`
+
+The auth API route uses the `tenantId` in its own options, then `NEXT_PUBLIC_FIREBASE_TENANT_ID`, then the tenant that the form sends.
+
+## Check the tenant before you show data
+
+<Callout type="warn" title="The tenant of a host or URL is not access control">
+  It only decides where a user signs in. `auth.protect()` accepts a signed-in
+  user of any tenant in your Firebase project.
+</Callout>
+
+The tenant in the session comes from the verified ID token. Compare it with the tenant that the page belongs to:
+
+```tsx title="app/dashboard/page.tsx"
+import { headers } from "next/headers";
+import { notFound } from "next/navigation";
+import { auth } from "@tern-secure/nextjs/server";
+import { getTenantId } from "@/lib/tenants";
+
+export default async function DashboardPage() {
+  const { sessionClaims } = await auth();
+  const host = (await headers()).get("host");
+
+  if (sessionClaims?.firebase.tenant !== getTenantId(host)) notFound();
+
+  return <h1>Dashboard</h1>;
+}
+```
+
+Do the same in Server Actions and Route Handlers. This matters most when you [share a session across subdomains](/auth/guides/cookies#share-a-session-across-subdomains).
+
+## Email codes
+
+New users can [sign up with a code](/auth/guides/email-codes) only in a tenant that you set on the server: `tenantId` in the options of the auth API route, or `NEXT_PUBLIC_FIREBASE_TENANT_ID`. With a tenant from the proxy or the URL, `SignUp` answers “Sign-up is not available here”, so that nobody can join a tenant of their choice. Existing users can sign in with a code in every tenant.
+
+## After an update
+
+Older `canary` versions created the session outside the tenant. Users who are already signed in get a session in their tenant the next time they sign in.

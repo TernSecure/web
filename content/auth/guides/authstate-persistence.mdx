@@ -30,3 +30,7 @@ NEXT_PUBLIC_TERN_PERSISTENCE=browserCookie
 ```
 
 To change how long the session lasts, see [`session.maxAge`](/auth/reference/proxy#options). To share it across subdomains, see [Cookies and Subdomains](/auth/guides/cookies).
+
+## When a session is ended early
+
+Before the auth API route creates or refreshes a session, it asks Firebase whether the session was ended or the user was disabled, and refuses if so. An ID token that is already in the cookies can still work until it expires, for up to one hour.

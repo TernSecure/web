@@ -4,6 +4,8 @@
   "pages": [
     "overview",
     "authentication-flows",
+    "email-codes",
+    "tenants",
     "auth-state",
     "authstate-persistence",
     "cookies",

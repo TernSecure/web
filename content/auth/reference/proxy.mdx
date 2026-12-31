@@ -45,9 +45,23 @@ export default ternSecureProxy(
 );
 ```
 
+To choose the options for each request, pass a function. It gets the request and can be `async`:
+
+```ts
+export default ternSecureProxy(
+  async (auth, request) => {
+    if (!isPublicRoute(request)) {
+      await auth.protect();
+    }
+  },
+  (request) => ({ tenantId: getTenantId(request.headers.get("host")) }),
+);
+```
+
 | Option | Default | What it does |
 | --- | --- | --- |
 | `signInUrl` | `NEXT_PUBLIC_SIGN_IN_URL` | Your sign-in page |
 | `signUpUrl` | `NEXT_PUBLIC_SIGN_UP_URL` | Your sign-up page |
 | `session.maxAge` | `"5 days"` | How long after sign-in the user must sign in again |
 | `cookies` | See [Cookies and Subdomains](/auth/guides/cookies#cookie-options) | The auth cookies. Give the auth API route the same value. |
+| `tenantId` | Not set | The Firebase tenant that `TernSecureProvider` uses for sign-in. It does not limit who can open a route. See [Tenants](/auth/guides/tenants). |

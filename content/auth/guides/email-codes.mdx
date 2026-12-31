@@ -1,0 +1,200 @@
+---
+title: Email Codes
+description: Let users sign up and sign in with a one-time code sent to their email address, without a password.
+---
+
+import { Step, Steps } from "fumadocs-ui/components/steps";
+
+A 6-digit code proves that the user owns an email address. TernSecure creates and checks the codes. Your app stores them and sends the email, so you can use any database and email service.
+
+Codes are off until you set `emailCode` on the auth API route. This guide needs the setup from the [installation guide](/auth/getting-started/installation).
+
+## Set up codes
+
+<Steps>
+<Step>
+
+### Create a secret
+
+TernSecure hashes codes and email addresses with this secret before it stores them. It must have at least 32 characters. Create one with `openssl rand -base64 32`:
+
+```bash title=".env.local"
+EMAIL_CODE_SECRET=your-random-secret
+```
+
+</Step>
+<Step>
+
+### Send the email
+
+Write a function that sends the code with your email service. Throw an error when the service does not accept the email, and never log the code.
+
+```ts title="lib/send-code-email.ts"
+import type { EmailCodeMessage } from "@tern-secure/nextjs/admin";
+
+export async function sendCodeEmail({
+  email,
+  code,
+  expiresInMinutes,
+}: EmailCodeMessage) {
+  const response = await fetch("https://api.your-email-service.com/send", {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${process.env.EMAIL_API_KEY}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      to: email,
+      subject: "Your sign-in code",
+      text: `Your code is ${code}. It works for ${expiresInMinutes} minutes.`,
+    }),
+  });
+
+  if (!response.ok) throw new Error("The email was not accepted.");
+}
+```
+
+</Step>
+<Step>
+
+### Add the store
+
+All instances of your server must share the store. This example uses [Upstash Redis](https://upstash.com/docs/redis/overall/getstarted):
+
+```npm
+npm i @upstash/redis
+```
+
+```ts title="lib/email-code.ts"
+import type {
+  EmailCodeOptions,
+  EmailCodeStore,
+} from "@tern-secure/nextjs/admin";
+import { Redis } from "@upstash/redis";
+import { sendCodeEmail } from "@/lib/send-code-email";
+
+const redis = Redis.fromEnv();
+const prefix = "email-code:";
+
+const store: EmailCodeStore = {
+  set: (key, value, ttlSeconds) =>
+    redis.set(prefix + key, value, { ex: ttlSeconds }),
+  get: (key) => redis.get<string>(prefix + key),
+  delete: async (key) => (await redis.del(prefix + key)) === 1,
+  // One transaction, so a counter always expires.
+  increment: async (key, ttlSeconds) => {
+    const [, value] = await redis
+      .multi()
+      .set(prefix + key, 0, { ex: ttlSeconds, nx: true })
+      .incr(prefix + key)
+      .exec<[unknown, number]>();
+    return value;
+  },
+};
+
+export const emailCode: EmailCodeOptions = {
+  flows: ["sign_up", "sign_in"],
+  store,
+  sendEmail: sendCodeEmail,
+  secret: process.env.EMAIL_CODE_SECRET!,
+};
+```
+
+For another database, write the same four functions:
+
+| Function | What it must do |
+| --- | --- |
+| `set(key, value, ttlSeconds)` | Save the value and replace the one before |
+| `get(key)` | Return the value, or `null` |
+| `delete(key)` | Return `true` only for the one call that removed the key |
+| `increment(key, ttlSeconds)` | Add 1 and return the new number in one step. Later calls must not extend the expiry. |
+
+Each function must throw when it cannot reach the database. TernSecure then refuses the request.
+
+</Step>
+<Step>
+
+### Turn codes on
+
+Add `emailCode` to the options of your auth API route:
+
+```ts title="lib/auth.ts"
+import type { ApiHandlerOptions } from "@tern-secure/nextjs/admin";
+import { emailCode } from "@/lib/email-code"; // [!code highlight]
+
+export const authHandlerOptions: ApiHandlerOptions = {
+  emailCode, // [!code highlight]
+  revokeRefreshTokensOnSignOut: true,
+};
+```
+
+</Step>
+<Step>
+
+### Ask for a code in the forms
+
+```tsx title="app/sign-up/[[...sign-up]]/page.tsx"
+import { SignUp } from "@tern-secure/nextjs";
+
+export default function Page() {
+  return <SignUp strategy="email_code" />;
+}
+```
+
+```tsx title="app/sign-in/[[...sign-in]]/page.tsx"
+import { SignIn } from "@tern-secure/nextjs";
+
+export default function Page() {
+  return <SignIn preferredEmailStrategy="email_code" />;
+}
+```
+
+Without these props, the forms ask for a password.
+
+</Step>
+</Steps>
+
+## Choose what a code can do
+
+`flows` lists what you allow. A form that uses a flow you did not list shows an error.
+
+| Flow | What a correct code does |
+| --- | --- |
+| `"sign_up"` | Creates the account, or signs in to the one the address already has |
+| `"sign_in"` | Signs in to an existing account |
+
+A code is only as safe as the user's mailbox. Decide whether that is enough for your app before you turn a flow on: both can sign in to an existing account.
+
+With [tenants](/auth/guides/tenants), `sign_up` works only in a tenant that is set on the server, or without a tenant.
+
+## Limits
+
+- A code works once, for 10 minutes, and only in the browser that asked for it.
+- An email address can get 5 emails and has 5 wrong attempts per hour.
+- An IP address can ask for 20 emails per hour.
+
+TernSecure reads the IP address from `x-real-ip`, then from the first address in `x-forwarded-for`. If your host does not set these headers itself, visitors can choose them. Pass `getIpAddress` to read the address from a source you trust.
+
+## Existing accounts
+
+- **Unconfirmed email address:** someone else may have created the account. After a correct code, TernSecure replaces the password with a random one, removes linked providers and the phone number, and ends other sessions. The user ID stays the same.
+- **Second factor:** these accounts cannot use a code.
+
+## Test without sending emails
+
+Set `testCode` to a fixed 6-digit code. It works only for addresses that end in `@example.test`, and they get no email.
+
+```ts title="lib/email-code.ts"
+export const emailCode: EmailCodeOptions = {
+  flows: ["sign_up", "sign_in"],
+  store,
+  sendEmail: sendCodeEmail,
+  secret: process.env.EMAIL_CODE_SECRET!,
+  testCode: process.env.EMAIL_CODE_TEST_CODE, // [!code highlight]
+};
+```
+
+<Callout type="warn">
+  Do not set a test code in production: anyone could sign in with these
+  addresses. TernSecure ignores it only when `VERCEL_ENV` is `production`.
+</Callout>
